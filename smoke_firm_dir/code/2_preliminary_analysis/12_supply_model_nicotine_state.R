@@ -181,8 +181,8 @@ p_facet <- plot_a_it_facets(a_it, a_Ft, roster,
   title = expression(a[it]*": tracked firms, one panel each"),
   subtitle = paste0("Distribution-breadth filtered (N_stores >= ", N_STORES_MIN, "). Blue/bold = that firm's incumbent years (annual mL share > 7%); ",
                     "thin grey = tracked but not an incumbent that year; dashed grey = fringe (pooled), shown for reference in every panel"))
-ggsave(file.path(out_dir, "a_it_facets_by_firm.png"), p_facet, width = 12, height = 9, dpi = 200, bg = "white")
+ggsave(file.path(out_dir, "nic_mg_per_mL_firm.png"), p_facet, width = 12, height = 9, dpi = 200, bg = "white")
 
 cat("\nWrote: breadth_filter_sensitivity.csv, incumbent_roster_by_year.csv, roster_7pct_vs_top5.csv, roster_diff_vs_unfiltered.csv,",
     "a_it_incumbents_monthly.csv, a_Ft_fringe_monthly.csv, a_it_and_fringe_monthly.csv,",
-    "a_it_and_fringe_trajectories.png, a_it_facets_by_firm.png\n  ->", out_dir, "\n")
+    "a_it_and_fringe_trajectories.png, nic_mg_per_mL_firm.png\n  ->", out_dir, "\n")

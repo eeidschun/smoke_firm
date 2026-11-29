@@ -87,7 +87,7 @@ p_nhom <- ggplot(plot_data, aes(year, N_hom, group = brand)) +
   ) +
   base_theme
 
-ggsave(file.path(out_dir, "nic_mg_per_mL_by_top_brand_over_time.png"),
+ggsave(file.path(out_dir, "nic_mg_per_mL_by_top_brand.png"),
        p_conc, width = 13, height = 9.5, dpi = 200)
 ggsave(file.path(out_dir, "N_hom_by_top_brand_over_time.png"),
        p_nhom, width = 13, height = 9.5, dpi = 200)

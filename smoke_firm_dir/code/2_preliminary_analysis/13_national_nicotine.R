@@ -12,7 +12,7 @@
 ##   nic_mg_per_mL = sum(nic_mg) / sum(mL)
 ##
 ## Needs input/upc_month_store_breadth.rds from 1_build_data/6.
-## Output: output/prelim_analysis/p_and_n_decomp_t2/national_monthly_nicotine.{csv,png}
+## Output: output/prelim_analysis/p_and_n_decomp_t2/national_monthly_nicotine.csv and nic_mg_per_mL_national.png
 ## ============================================================================
 rm(list = ls())
 suppressPackageStartupMessages({ library(tidyverse); library(lubridate) })
@@ -21,8 +21,29 @@ source("smoke_firm_dir/code/fxns/1_paths.R")
 out_dir <- file.path(PRELIM_DIR, "p_and_n_decomp_t2")
 
 N_STORES_MIN <- 3
-FDA_2018 <- tibble(date = as.Date("2018-09-01"),
-                   label = "FDA youth-vaping 'epidemic' letters (Sep 2018)")
+## Dated annotations are context, not estimated causal effects. The 2019 JUUL
+## marker is November's mint withdrawal; fruit flavors were withdrawn in October.
+## FDA/CDC/JUUL sources are retained in the event CSV beside the figure.
+figure_events <- tibble::tribble(
+  ~num, ~date, ~label, ~source,
+  1L, "2018-09-12", "FDA youth-vaping epidemic action and manufacturer letters",
+  "https://www.fda.gov/tobacco-products/ctp-newsroom/warning-letters-and-civil-money-penalties-issued-retailers-selling-juul-and-other-e-cigarettes",
+  2L, "2018-11-15", "FDA announces flavored-product access plan",
+  "https://www.fda.gov/files/newsroom/published/fda-media-steps-to-protect-youth-by-preventing-access-to-flavored-tobacco-products-20181115.pdf",
+  3L, "2019-09-01", "EVALI outbreak peaks in September",
+  "https://www.cdc.gov/mmwr/volumes/69/wr/mm6903e2.htm",
+  4L, "2019-11-07", "JUUL mint withdrawal; fruit withdrawal in October",
+  "https://www.juullabs.com/juul-labs-stops-the-sale-of-mint-juulpods-in-the-united-states/",
+  5L, "2020-02-06", "FDA flavored-cartridge enforcement begins",
+  "https://www.fda.gov/media/135555/download",
+  6L, "2020-09-09", "Premarket tobacco application deadline",
+  "https://www.fda.gov/tobacco-products/ctp-newsroom/perspective-fdas-progress-tobacco-product-application-review-and-related-enforcement",
+  7L, "2022-04-14", "FDA authority extends to synthetic nicotine",
+  "https://www.fda.gov/tobacco-products/ctp-newsroom/requirements-products-made-non-tobacco-nicotine-take-effect-april-14",
+  8L, "2022-06-23", "FDA issues JUUL marketing denial orders (later stayed)",
+  "https://www.fda.gov/tobacco-products/ctp-newsroom/update-fdas-scientific-review-juul-product-applications"
+) %>% mutate(date = as.Date(date),
+             marker_y = if_else(num %in% c(2L, 4L, 8L), 32.25, 33.25))
 
 ## ---- UPC-month panel, same subsetting as 2_preliminary_analysis/12 -------------------------
 load(file.path(SUPPORT_DIR, "upc_month_niccorr_from_full.RData"))   # upc_month_t2
@@ -53,17 +74,31 @@ write_csv(natl %>% mutate(nic_mg_per_mL = round(nic_mg_per_mL, 3), mL_sum = roun
 
 ## ---- figure --------------------------------------------------------------------
 p <- ggplot(natl, aes(month, nic_mg_per_mL)) +
-  geom_vline(data = FDA_2018, aes(xintercept = date),
-             linetype = "dashed", color = "grey45", linewidth = 0.4) +
+  geom_vline(data = figure_events, aes(xintercept = date),
+             linetype = "dashed", color = "grey48", linewidth = 0.35) +
   geom_line(linewidth = 0.9, color = "#e31a1c") +
+  geom_label(data = figure_events,
+             aes(x = date, y = marker_y, label = num), inherit.aes = FALSE,
+             size = 3.2, color = "grey20", fill = "white",
+             label.padding = grid::unit(1, "pt"), label.size = 0.2) +
+  scale_y_continuous(limits = c(11, 34.2), breaks = c(15, 20, 25, 30)) +
   labs(title = "Nicotine Concentration (mg/mL)", subtitle = "mL-weighted",
        x = NULL, y = "Nicotine Concentration (mg/mL)",
-       caption = paste("Dashed line:", FDA_2018$label)) +
+       caption = paste(
+         "Dashed events:  1 Sep 2018 FDA youth-vaping action   2 Nov 2018 FDA flavor-access plan",
+         "3 Sep 2019 EVALI peak   4 Nov 2019 JUUL mint withdrawal (fruit in Oct)",
+         "5 Feb 2020 flavored-cartridge enforcement   6 Sep 2020 premarket application deadline",
+         "7 Apr 2022 synthetic-nicotine authority   8 Jun 2022 JUUL denial orders (later stayed)",
+         sep = "\n")) +
   theme_minimal(base_size = 11) +
   theme(panel.grid.minor = element_blank(),
         axis.text = element_text(size = 14),
-        plot.caption = element_text(hjust = 0, size = 12, color = "grey40"))
-ggsave(file.path(out_dir, "national_monthly_nicotine.png"), p,
-       width = 10, height = 6, dpi = 200, bg = "white")
+        plot.caption = element_text(hjust = 0, size = 10.5, lineheight = 1.15,
+                                    color = "grey35"),
+        plot.margin = margin(12, 18, 12, 12))
+ggsave(file.path(out_dir, "nic_mg_per_mL_national.png"), p,
+       width = 12, height = 7.6, dpi = 200, bg = "white")
+write_csv(figure_events %>% select(num, date, label, source),
+          file.path(out_dir, "national_monthly_nicotine_events.csv"))
 
-cat("Wrote national_monthly_nicotine.csv / .png ->", out_dir, "\n")
+cat("Wrote national_monthly_nicotine.csv / nic_mg_per_mL_national.png ->", out_dir, "\n")
