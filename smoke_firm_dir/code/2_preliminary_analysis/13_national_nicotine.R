@@ -10,9 +10,10 @@
 ##     treated as failing, as in 2_preliminary_analysis/12)
 ## mL-weighted, same definition as 2_preliminary_analysis/1_decompose_t2.R:
 ##   nic_mg_per_mL = sum(nic_mg) / sum(mL)
+##   N_hom = nic_mg_per_mL * sum(mL_sq_times_unit_sum) / sum(mL)
 ##
 ## Needs input/upc_month_store_breadth.rds from 1_build_data/6.
-## Output: output/prelim_analysis/p_and_n_decomp_t2/national_monthly_nicotine.csv and nic_mg_per_mL_national.png
+## Output: output/prelim_analysis/p_and_n_decomp_t2/national_monthly_nicotine.csv with nic_mg_per_mL_national.png and nic_hom_national.png
 ## ============================================================================
 rm(list = ls())
 suppressPackageStartupMessages({ library(tidyverse); library(lubridate) })
@@ -51,7 +52,8 @@ um_all <- upc_month_t2 %>%
   mutate(brand = str_trim(brand)) %>%
   filter(brand != "UNKNOWN", units_sum > 0, mL_sum > 0) %>%
   group_by(month, brand, upc12) %>%                       # collapse across type rows
-  summarise(mL_sum = sum(mL_sum), nic_mg_sum = sum(nic_mg_sum), .groups = "drop")
+  summarise(mL_sum = sum(mL_sum), nic_mg_sum = sum(nic_mg_sum),
+            mL_sq_times_unit_sum = sum(mL_sq_times_unit_sum), .groups = "drop")
 
 breadth_path <- file.path(SUPPORT_DIR, "upc_month_store_breadth.rds")
 stopifnot(file.exists(breadth_path))   # run 1_build_data/6 first
@@ -68,37 +70,53 @@ cat(sprintf("N_STORES_MIN = %d: %d / %d UPC-months kept (%.2f%% of mL retained)\
 natl <- um %>%
   group_by(month) %>%
   summarise(nic_mg_per_mL = sum(nic_mg_sum) / sum(mL_sum),
-            n_active_upcs = n(), mL_sum = sum(mL_sum), .groups = "drop")
-write_csv(natl %>% mutate(nic_mg_per_mL = round(nic_mg_per_mL, 3), mL_sum = round(mL_sum)),
+            n_active_upcs = n(), mL_sum = sum(mL_sum),
+            N_hom = nic_mg_per_mL * sum(mL_sq_times_unit_sum) / mL_sum,
+            .groups = "drop")
+write_csv(natl %>% select(-N_hom) %>% mutate(nic_mg_per_mL = round(nic_mg_per_mL, 3), mL_sum = round(mL_sum)),
           file.path(out_dir, "national_monthly_nicotine.csv"))
 
 ## ---- figure --------------------------------------------------------------------
-p <- ggplot(natl, aes(month, nic_mg_per_mL)) +
-  geom_vline(data = figure_events, aes(xintercept = date),
-             linetype = "dashed", color = "grey48", linewidth = 0.35) +
-  geom_line(linewidth = 0.9, color = "#e31a1c") +
-  geom_label(data = figure_events,
-             aes(x = date, y = marker_y, label = num), inherit.aes = FALSE,
-             size = 3.2, color = "grey20", fill = "white",
-             label.padding = grid::unit(1, "pt"), label.size = 0.2) +
-  scale_y_continuous(limits = c(11, 34.2), breaks = c(15, 20, 25, 30)) +
-  labs(title = "Nicotine Concentration (mg/mL)", subtitle = "mL-weighted",
-       x = NULL, y = "Nicotine Concentration (mg/mL)",
-       caption = paste(
-         "Dashed events:  1 Sep 2018 FDA youth-vaping action   2 Nov 2018 FDA flavor-access plan",
-         "3 Sep 2019 EVALI peak   4 Nov 2019 JUUL mint withdrawal (fruit in Oct)",
-         "5 Feb 2020 flavored-cartridge enforcement   6 Sep 2020 premarket application deadline",
-         "7 Apr 2022 synthetic-nicotine authority   8 Jun 2022 JUUL denial orders (later stayed)",
-         sep = "\n")) +
-  theme_minimal(base_size = 11) +
-  theme(panel.grid.minor = element_blank(),
-        axis.text = element_text(size = 14),
-        plot.caption = element_text(hjust = 0, size = 10.5, lineheight = 1.15,
-                                    color = "grey35"),
-        plot.margin = margin(12, 18, 12, 12))
+plot_national <- function(series, events, title, y_label) {
+  ggplot(natl, aes(month, .data[[series]])) +
+    geom_vline(data = events, aes(xintercept = date),
+               linetype = "dashed", color = "grey48", linewidth = 0.35) +
+    geom_line(linewidth = 0.9, color = "#e31a1c") +
+    geom_label(data = events,
+               aes(x = date, y = marker_y, label = num), inherit.aes = FALSE,
+               size = 3.2, color = "grey20", fill = "white",
+               label.padding = grid::unit(1, "pt"), label.size = 0.2) +
+    labs(title = title, subtitle = "mL-weighted", x = NULL, y = y_label,
+         caption = paste(
+           "Dashed events:  1 Sep 2018 FDA youth-vaping action   2 Nov 2018 FDA flavor-access plan",
+           "3 Sep 2019 EVALI peak   4 Nov 2019 JUUL mint withdrawal (fruit in Oct)",
+           "5 Feb 2020 flavored-cartridge enforcement   6 Sep 2020 premarket application deadline",
+           "7 Apr 2022 synthetic-nicotine authority   8 Jun 2022 JUUL denial orders (later stayed)",
+           sep = "\n")) +
+    theme_minimal(base_size = 11) +
+    theme(panel.grid.minor = element_blank(),
+          axis.text = element_text(size = 14),
+          plot.caption = element_text(hjust = 0, size = 10.5, lineheight = 1.15,
+                                      color = "grey35"),
+          plot.margin = margin(12, 18, 12, 12))
+}
+
+p <- plot_national("nic_mg_per_mL", figure_events, "Nicotine Concentration (mg/mL)",
+                   "Nicotine Concentration (mg/mL)") +
+  scale_y_continuous(limits = c(11, 34.2), breaks = c(15, 20, 25, 30))
+
+nhom_range <- range(natl$N_hom, na.rm = TRUE)
+nhom_events <- figure_events %>%
+  mutate(marker_y = nhom_range[2] + diff(nhom_range) *
+           if_else(num %in% c(2L, 4L, 8L), 0.05, 0.10))
+p_nhom <- plot_national("N_hom", nhom_events,
+                        expression("National "*N[hom]),
+                        "Delivered nicotine (mg per homogeneous e-cig)")
+ggsave(file.path(out_dir, "nic_hom_national.png"), p_nhom,
+       width = 12, height = 7.6, dpi = 200, bg = "white")
 ggsave(file.path(out_dir, "nic_mg_per_mL_national.png"), p,
        width = 12, height = 7.6, dpi = 200, bg = "white")
 write_csv(figure_events %>% select(num, date, label, source),
           file.path(out_dir, "national_monthly_nicotine_events.csv"))
 
-cat("Wrote national_monthly_nicotine.csv / nic_mg_per_mL_national.png ->", out_dir, "\n")
+cat("Wrote national_monthly_nicotine.csv and two national nicotine figures ->", out_dir, "\n")
