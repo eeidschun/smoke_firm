@@ -10,10 +10,12 @@
 ##     treated as failing, as in 2_preliminary_analysis/12)
 ## mL-weighted, same definition as 2_preliminary_analysis/1_decompose_t2.R:
 ##   nic_mg_per_mL = sum(nic_mg) / sum(mL)
-##   N_hom = nic_mg_per_mL * sum(mL_sq_times_unit_sum) / sum(mL)
+##   avg_mL_per_ecig = sum(mL_sq_times_unit_sum) / sum(mL)
+##   N_hom = nic_mg_per_mL * avg_mL_per_ecig
 ##
 ## Needs input/upc_month_store_breadth.rds from 1_build_data/6.
-## Output: output/prelim_analysis/p_and_n_decomp_t2/national_monthly_nicotine.csv with nic_mg_per_mL_national.png and nic_hom_national.png
+## Output: output/prelim_analysis/p_and_n_decomp_t2/national_monthly_nicotine.csv with nic_mg_per_mL_national.png,
+## nic_hom_national.png, and eliquid_vol_national.png
 ## ============================================================================
 rm(list = ls())
 suppressPackageStartupMessages({ library(tidyverse); library(lubridate) })
@@ -71,9 +73,10 @@ natl <- um %>%
   group_by(month) %>%
   summarise(nic_mg_per_mL = sum(nic_mg_sum) / sum(mL_sum),
             n_active_upcs = n(), mL_sum = sum(mL_sum),
-            N_hom = nic_mg_per_mL * sum(mL_sq_times_unit_sum) / mL_sum,
+            avg_mL_per_ecig = sum(mL_sq_times_unit_sum) / mL_sum,
+            N_hom = nic_mg_per_mL * avg_mL_per_ecig,
             .groups = "drop")
-write_csv(natl %>% select(-N_hom) %>% mutate(nic_mg_per_mL = round(nic_mg_per_mL, 3), mL_sum = round(mL_sum)),
+write_csv(natl %>% select(-avg_mL_per_ecig, -N_hom) %>% mutate(nic_mg_per_mL = round(nic_mg_per_mL, 3), mL_sum = round(mL_sum)),
           file.path(out_dir, "national_monthly_nicotine.csv"))
 
 ## ---- figure --------------------------------------------------------------------
@@ -105,18 +108,26 @@ p <- plot_national("nic_mg_per_mL", figure_events, "Nicotine Concentration (mg/m
                    "Nicotine Concentration (mg/mL)") +
   scale_y_continuous(limits = c(11, 34.2), breaks = c(15, 20, 25, 30))
 
-nhom_range <- range(natl$N_hom, na.rm = TRUE)
-nhom_events <- figure_events %>%
-  mutate(marker_y = nhom_range[2] + diff(nhom_range) *
-           if_else(num %in% c(2L, 4L, 8L), 0.05, 0.10))
-p_nhom <- plot_national("N_hom", nhom_events,
+events_above_series <- function(series) {
+  series_range <- range(series, na.rm = TRUE)
+  figure_events %>%
+    mutate(marker_y = series_range[2] + diff(series_range) *
+             if_else(num %in% c(2L, 4L, 8L), 0.05, 0.10))
+}
+
+p_nhom <- plot_national("N_hom", events_above_series(natl$N_hom),
                         expression("National "*N[hom]),
                         "Delivered nicotine (mg per homogeneous e-cig)")
 ggsave(file.path(out_dir, "nic_hom_national.png"), p_nhom,
+       width = 12, height = 7.6, dpi = 200, bg = "white")
+p_volume <- plot_national("avg_mL_per_ecig", events_above_series(natl$avg_mL_per_ecig),
+                          "National e-liquid volume per e-cig",
+                          "E-liquid volume (mL per e-cig)")
+ggsave(file.path(out_dir, "eliquid_vol_national.png"), p_volume,
        width = 12, height = 7.6, dpi = 200, bg = "white")
 ggsave(file.path(out_dir, "nic_mg_per_mL_national.png"), p,
        width = 12, height = 7.6, dpi = 200, bg = "white")
 write_csv(figure_events %>% select(num, date, label, source),
           file.path(out_dir, "national_monthly_nicotine_events.csv"))
 
-cat("Wrote national_monthly_nicotine.csv and two national nicotine figures ->", out_dir, "\n")
+cat("Wrote national_monthly_nicotine.csv and three national figures ->", out_dir, "\n")

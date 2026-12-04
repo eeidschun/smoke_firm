@@ -87,10 +87,27 @@ p_nhom <- ggplot(plot_data, aes(year, N_hom, group = brand)) +
   ) +
   base_theme
 
+p_volume <- ggplot(plot_data, aes(year, avg_mL_per_ecig, group = brand)) +
+  geom_line(color = "#2a788e", linewidth = 0.9, na.rm = TRUE) +
+  geom_point(color = "#2a788e", size = 1.8, na.rm = TRUE) +
+  facet_wrap(~brand, ncol = 4) +
+  scale_x_continuous(breaks = seq(2013, 2023, 2)) +
+  expand_limits(y = 0) +
+  labs(
+    title = "E-liquid volume per e-cig over time, by top brand",
+    subtitle = paste0("Annual mL-weighted volume; named brands appearing in any annual top five. ",
+                      "Shown when national mL share is at least 0.1%."),
+    x = NULL, y = "E-liquid volume (mL per e-cig)"
+  ) +
+  base_theme
+
+ggsave(file.path(out_dir, "eliquid_vol_by_top_brand.png"),
+       p_volume, width = 13, height = 9.5, dpi = 200)
+
 ggsave(file.path(out_dir, "nic_mg_per_mL_by_top_brand.png"),
        p_conc, width = 13, height = 9.5, dpi = 200)
 ggsave(file.path(out_dir, "nic_hom_by_top_brand.png"),
        p_nhom, width = 13, height = 9.5, dpi = 200)
 
 cat("Top brands:", paste(brand_order, collapse = ", "), "\n")
-cat("Wrote top_brand_nicotine_by_year.csv and two top-brand nicotine figures\n")
+cat("Wrote top_brand_nicotine_by_year.csv and three top-brand figures\n")
