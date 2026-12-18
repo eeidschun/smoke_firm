@@ -52,9 +52,6 @@ p <- ggplot(monthly, aes(month, nic_mg_per_mL)) +
   theme_minimal(base_size = 12) +
   theme(panel.grid.minor = element_blank())
 
-ggsave(file.path(out_dir, "nic_mg_per_mL_by_month_unweighted.png"), p,
-       width = 12, height = 6, dpi = 200, bg = "white")
-
 ## Last observed sales define exits. Omit the terminal month because subsequent
 ## activity is unknown, and keep the first month for the exit series.
 monthly_exit_mean <- function(upc_month) {
@@ -70,8 +67,6 @@ p_exit <- p %+% exit_monthly +
   labs(title = "Nicotine concentration of exiting UPCs",
        subtitle = "Average at last tracked sale, with equal weight per UPC",
        caption = "The final panel month is omitted because subsequent sales are unobserved.")
-ggsave(file.path(out_dir, "nic_mg_per_mL_exiting_upcs_by_month.png"), p_exit,
-       width = 12, height = 6, dpi = 200, bg = "white")
 
 monthly_turnover <- function(sales) {
   sales %>%
@@ -104,8 +99,6 @@ p_turnover <- ggplot(turnover, aes(month, upcs, color = status)) +
   theme_minimal(base_size = 12) +
   theme(panel.grid.minor = element_blank(), legend.position = "top",
         plot.caption = element_text(hjust = 0))
-ggsave(file.path(out_dir, "upc_turnover_by_month.png"), p_turnover,
-       width = 12, height = 6, dpi = 200, bg = "white")
 
 ## Anchor each adjacent-month mean on the UPCs measurable in both months.
 ## For added UPCs, sum deviations from the current common-set mean and
@@ -157,8 +150,6 @@ p_decomposition <- ggplot(components, aes(month, contribution, fill = component)
   theme_minimal(base_size = 12) +
   theme(panel.grid.minor = element_blank(), legend.position = "top",
         plot.caption = element_text(hjust = 0))
-ggsave(file.path(out_dir, "nic_mg_per_mL_entry_exit_decomp_by_month.png"),
-       p_decomposition, width = 12, height = 6, dpi = 200, bg = "white")
 
 band_labels <- c("<10", "10 to <20", "20 to <30", "30+")
 band_colors <- setNames(c("#6b859c", "#24768a", "#688555", "#b64223"), band_labels)
@@ -203,8 +194,6 @@ p_survival <- ggplot(km_data, aes(duration_months, probability, color = band)) +
   theme_minimal(base_size = 12) +
   theme(panel.grid.minor = element_blank(), legend.position = "top",
         plot.caption = element_text(hjust = 0))
-ggsave(file.path(out_dir, "upc_survival_by_initial_nic_mg_per_mL.png"),
-       p_survival, width = 12, height = 6, dpi = 200, bg = "white")
 
 monthly_band_counts <- function(upc_month) {
   upc_month %>%
@@ -222,22 +211,12 @@ p_bands <- ggplot(band_counts_monthly, aes(month, upcs, color = band)) +
        x = NULL, y = "UPCs", color = "Delivered mg/mL") +
   theme_minimal(base_size = 12) +
   theme(panel.grid.minor = element_blank(), legend.position = "top")
-ggsave(file.path(out_dir, "active_upc_counts_by_nic_mg_per_mL_by_month.png"),
-       p_bands, width = 12, height = 6, dpi = 200, bg = "white")
 
 demand_monthly <- upc_month %>%
   filter(demand_brand) %>%
   group_by(month) %>%
   summarise(nic_mg_per_mL = mean(nic_mg_per_mL), .groups = "drop") %>%
   complete(month = months)
-p_demand <- p %+% demand_monthly +
-  labs(title = "Nicotine concentration of UPCs sold by demand-roster brands",
-       caption = demand_brand_caption)
-ggsave(file.path(out_dir, "nic_mg_per_mL_by_month_unweighted_incumbents.png"),
-       p_demand, width = 12, height = 6, dpi = 200, bg = "white")
-
-
-
 comparison_series <- function(all_upcs, roster_upcs) {
   bind_rows("All UPCs" = all_upcs, "Nine demand-roster brands" = roster_upcs, .id = "sample") %>%
     mutate(sample = factor(sample, levels = c("All UPCs", "Nine demand-roster brands")))
