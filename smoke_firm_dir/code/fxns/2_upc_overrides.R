@@ -84,3 +84,35 @@ reviewed_overrides <- tibble::tibble(upc = reviewed_size$upc12,
   t2_type = ifelse(reviewed_size$product_type %in% c("Closed pod", "Disposable", "Open refill"), reviewed_size$product_type, NA_character_))
 MANUAL_UPC_OVERRIDES <- dplyr::bind_rows(
   MANUAL_UPC_OVERRIDES[!old_codes %in% reviewed_size$upc12, ], reviewed_overrides)
+
+## Reviewed UPC decisions embedded in the combined fixed-spec table. Pooled
+## choices are used by the separate static rebuild, not by these overrides.
+reviewed_characteristics <- read.csv(
+  "smoke_firm_dir/input/upc_master_fixed_specs/static_upc_specifications_1483.csv",
+  colClasses = c(upc12 = "character"), stringsAsFactors = FALSE)
+reviewed_characteristics <- reviewed_characteristics[
+  reviewed_characteristics$spec_source != "pooled_history_static_choice", ]
+stopifnot(!anyDuplicated(reviewed_characteristics$upc12),
+          all(nchar(reviewed_characteristics$upc12) == 12),
+          all(!is.na(reviewed_characteristics$total_ml_per_sale)),
+          all(!is.na(reviewed_characteristics$exclude)))
+EXCLUDE_UPCS <- union(EXCLUDE_UPCS,
+                      reviewed_characteristics$upc12[reviewed_characteristics$exclude == 1])
+reviewed_liquid <- reviewed_characteristics[reviewed_characteristics$exclude == 0, ]
+stopifnot(all(reviewed_liquid$total_ml_per_sale > 0),
+          all(reviewed_liquid$num_cartridges > 0),
+          all(reviewed_liquid$label_nicotine_mgml > 0),
+          isTRUE(all.equal(reviewed_liquid$total_ml_per_sale,
+            reviewed_liquid$num_cartridges * reviewed_liquid$ml_per_cartridge)))
+reviewed_upc_overrides <- tibble::tibble(
+  upc = reviewed_liquid$upc12,
+  brand = ifelse(reviewed_liquid$brand_source == "fixed_override",
+                 reviewed_liquid$brand, NA_character_),
+  liq_cart_f = reviewed_liquid$ml_per_cartridge,
+  num_cartridges = reviewed_liquid$num_cartridges,
+  nic_mg_per_ml = reviewed_liquid$label_nicotine_mgml,
+  t2_type = dplyr::na_if(reviewed_liquid$type, ""))
+existing_codes <- sprintf("%012.0f", as.numeric(MANUAL_UPC_OVERRIDES$upc))
+MANUAL_UPC_OVERRIDES <- dplyr::bind_rows(
+  MANUAL_UPC_OVERRIDES[!existing_codes %in% reviewed_liquid$upc12, ],
+  reviewed_upc_overrides)

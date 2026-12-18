@@ -1,7 +1,7 @@
 ## Explicit pipeline runner. Run from the repository root.
 ## No arguments = print the plan. Add --run to execute in separate R processes.
 ## --stage=all|build|preliminary|instruments|demand|firm_fe|ols|comparison|characteristics|size --mode=cached|rebuild
-## Rebuild excludes external-only 1_build_data/1 and 1_build_data/7; their outputs must exist.
+## Rebuild excludes external-only 1_build_data/1 and 1_build_data/8; their outputs must exist.
 local({
   args <- commandArgs(trailingOnly = TRUE)
   valid <- grepl("^--(stage=(all|build|preliminary|instruments|demand|firm_fe|ols|comparison|characteristics|size)|mode=(cached|rebuild)|run|dry-run)$", args)
@@ -18,8 +18,8 @@ local({
   source("smoke_firm_dir/code/fxns/1_paths.R")
   build <- c("2_impute_missing_mL.R", "3_build_t2_panel_niccorr.R",
              "4_build_cart_counts_t2.R", "5_build_upc_month_niccorr.R",
-             "6_build_upc_month_store_breadth.R", "8_build_firm_month_demand_panel.R",
-             "9_build_geographic_instruments.R", "10_build_product_size.R")
+             "6_rebuild_static_upc_panel.R", "7_build_upc_month_store_breadth.R", "9_build_firm_month_demand_panel.R",
+             "10_build_geographic_instruments.R", "11_build_product_size.R")
   prelim <- c("1_decompose_t2.R", "2_hhi_concentration_t2.R", "3_tracked_volume_t2.R",
               "4_disposable_share_vs_cdc_t2.R", "5_disposable_share_cdc_standardized.R",
               "6_investment_proxy_t2.R", "7_brand_nicotine_trajectories_t2.R",
@@ -27,40 +27,48 @@ local({
               "11_entry_wave_coverage_check.R", "12_supply_model_nicotine_state.R",
               "13_national_nicotine.R", "14_instrument_comparison.R")
   demand <- file.path("3_demand_estimation", c("1_estimate_nested_logit.R", "2_report_demand_results.R", "3_estimate_firm_fe.R", "4_ols_diagnostic.R", "6_product_size_comparison.R", "7_market_size_comparison.R", "5_specification_comparison.R"))
-  if (mode == "cached") build <- tail(build, 2L)
+  if (SPECS_VERSION == "fixed") {
+    if (!stage %in% c("all", "preliminary", "build")) stop("Fixed-spec mode supports --stage=all, --stage=build, or --stage=preliminary.")
+    build <- c("3_build_t2_panel_niccorr.R", "5_build_upc_month_niccorr.R",
+               "6_rebuild_static_upc_panel.R", "9_build_firm_month_demand_panel.R",
+               "10_build_geographic_instruments.R", "11_build_product_size.R")
+  } else if (mode == "cached") build <- tail(build, 2L)
   plan <- switch(stage,
-    all = c(file.path("1_build_data", build), file.path("2_preliminary_analysis", prelim), demand),
+    all = c(file.path("1_build_data", build), file.path("2_preliminary_analysis", prelim),
+            if (SPECS_VERSION == "fixed") character() else demand),
     demand = demand,
     firm_fe = "3_demand_estimation/3_estimate_firm_fe.R",
     ols = "3_demand_estimation/4_ols_diagnostic.R",
-    comparison = c("1_build_data/10_build_product_size.R", "3_demand_estimation/6_product_size_comparison.R", "3_demand_estimation/7_market_size_comparison.R", "3_demand_estimation/5_specification_comparison.R"),
-    size = c("1_build_data/10_build_product_size.R", "3_demand_estimation/6_product_size_comparison.R", "3_demand_estimation/7_market_size_comparison.R", "3_demand_estimation/5_specification_comparison.R"),
-    characteristics = "1_build_data/10_build_product_size.R",
+    comparison = c("1_build_data/11_build_product_size.R", "3_demand_estimation/6_product_size_comparison.R", "3_demand_estimation/7_market_size_comparison.R", "3_demand_estimation/5_specification_comparison.R"),
+    size = c("1_build_data/11_build_product_size.R", "3_demand_estimation/6_product_size_comparison.R", "3_demand_estimation/7_market_size_comparison.R", "3_demand_estimation/5_specification_comparison.R"),
+    characteristics = "1_build_data/11_build_product_size.R",
     build = file.path("1_build_data", build),
     preliminary = file.path("2_preliminary_analysis", prelim),
-    instruments = c("1_build_data/9_build_geographic_instruments.R",
+    instruments = c("1_build_data/10_build_geographic_instruments.R",
                     "2_preliminary_analysis/14_instrument_comparison.R"))
   stopifnot(all(file.exists(file.path(CODE_DIR, plan))))
-  cat("Mode:", mode, " Stage:", stage, if (execute) " EXECUTE\n" else " PLAN ONLY\n")
+  cat("Specs:", SPECS_VERSION, " Mode:", mode, " Stage:", stage, if (execute) " EXECUTE\n" else " PLAN ONLY\n")
   cat(paste(seq_along(plan), plan, sep = ". "), sep = "\n")
-  cat("\nExternal builders 1 and 7, audits, and archive are excluded. Redundant preliminary script 8 was deleted.\n")
+  cat("\nExternal builders 1 and 8, audits, and archive are excluded. Redundant preliminary script 8 was deleted.\n")
   if (!execute) return(invisible(plan))
 
   # Inputs are checked before each script; earlier steps may produce them.
-  panel <- "bt_month_t2_niccorr_from_full.RData"
-  upc <- "upc_month_niccorr_from_full.RData"
+  panel <- if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/bt_month_t2_static.RData" else "bt_month_t2_niccorr_from_full.RData"
+  upc <- if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/upc_month_t2_static.RData" else "upc_month_niccorr_from_full.RData"
   breadth <- "upc_month_store_breadth.rds"
+  demand_panel <- if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/demand_panel_firm_month.RData" else "demand_panel_firm_month.RData"
   requirements <- list(
     "7_market_size_comparison.R" = c("demand_instrument_candidates.rds", "product_characteristics_firm_month.rds"),
     "6_product_size_comparison.R" = c("demand_instrument_candidates.rds", "product_characteristics_firm_month.rds"),
-    "10_build_product_size.R" = c(upc, breadth, "demand_panel_firm_month.RData", "manual_product_size_corrections.csv", "manual_nic_corrections.csv"),
+    "11_build_product_size.R" = c(upc, breadth, demand_panel, "manual_product_size_corrections.csv", "manual_nic_corrections.csv"),
     "2_impute_missing_mL.R" = character(),
     "3_build_t2_panel_niccorr.R" = c("missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
     "4_build_cart_counts_t2.R" = c("missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
-    "5_build_upc_month_niccorr.R" = c(panel, "missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
-    "6_build_upc_month_store_breadth.R" = character(),
-    "8_build_firm_month_demand_panel.R" = c(upc, breadth, "avg_mL_by_hh_in_ncp.RData"),
-    "9_build_geographic_instruments.R" = c(upc, breadth, "demand_panel_firm_month.RData"),
+    "5_build_upc_month_niccorr.R" = c(if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/raw_bt_month_t2.RData" else panel, "missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
+    "6_rebuild_static_upc_panel.R" = c(if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/raw_upc_month_t2.RData" else upc, "upc_master_fixed_specs/static_upc_specifications_1483.csv"),
+    "7_build_upc_month_store_breadth.R" = character(),
+    "9_build_firm_month_demand_panel.R" = c(upc, breadth, "avg_mL_by_hh_in_ncp.RData"),
+    "10_build_geographic_instruments.R" = c(upc, breadth, demand_panel),
     "1_decompose_t2.R" = panel, "2_hhi_concentration_t2.R" = panel,
     "3_tracked_volume_t2.R" = panel, "4_disposable_share_vs_cdc_t2.R" = panel,
     "5_disposable_share_cdc_standardized.R" = character(),
@@ -69,7 +77,7 @@ local({
     "11_entry_wave_coverage_check.R" = c(panel, upc, "entry_wave_store_cache.rds"),
     "12_supply_model_nicotine_state.R" = c(upc, breadth),
     "13_national_nicotine.R" = c(upc, breadth),
-    "14_instrument_comparison.R" = "demand_instrument_candidates.rds",
+    "14_instrument_comparison.R" = if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/demand_instrument_candidates.rds" else "demand_instrument_candidates.rds",
     "1_estimate_nested_logit.R" = "demand_instrument_candidates.rds",
     "2_report_demand_results.R" = character(),
     "3_estimate_firm_fe.R" = "demand_instrument_candidates.rds",
@@ -80,12 +88,12 @@ local({
     if (length(missing)) stop("Missing required inputs:\n", paste(missing, collapse = "\n"))
   }
   rebuilding <- mode == "rebuild" && stage %in% c("all", "build")
-  raw_needed <- rebuilding || (any(grepl("9_build_geographic", plan)) &&
+  raw_needed <- SPECS_VERSION != "fixed" && (rebuilding || (any(grepl("10_build_geographic", plan)) &&
     (!file.exists(file.path(SUPPORT_DIR, "brand_state_month_presence.rds")) ||
-     Sys.getenv("REBUILD_GEO_PRESENCE", "0") == "1"))
+     Sys.getenv("REBUILD_GEO_PRESENCE", "0") == "1")))
   if (raw_needed && length(list.files(RAW_DIR, "^full_.*7467.*\\.RData$")) != 11L)
     stop("Expected 11 cleaned annual RMS files in ", RAW_DIR)
-  if (any(grepl("[89]_build_", basename(plan)))) {
+  if (any(grepl("(9|10)_build_", basename(plan)))) {
     require_files(file.path(FIRM_DIR, "raw", c("ecig_taxes/ec_tax_cotti_per_mL.RData",
       "census_pop/sc-est2020int-alldata6.csv", "census_pop/sc-est2023-alldata6.csv")))
   }

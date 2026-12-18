@@ -1,0 +1,33 @@
+sample_code,brand,flavor,labelled_nicotine_mgml_baseline,determined_nicotine_mgml_mean_audit_only,source_note,upc_match_status
+US-01,Crystal Canyon,Calypso,24,33.1,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-02,Crystal Canyon,Ecto Cooler,6,5.8,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-03,EC Blend,Dragon’s Tear,36,28.5,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-04,EC Blend,Dragon’s Tear,12,10.4,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-05,EC Blend,Dragon’s Breath,0,0.9,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-06,EC Blend,Dragon’s Crown,0,0.9,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-07,eCig Boss,Grapefruit,18,14.7,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-08,eCig Boss,Cuban Supreme,12,11.2,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-09,Planet,Blackberry,11,10.9,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-10,Planet,Jasmine,8,5.6,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-11,Good ejuice,Bubble Gum,32,24.5,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-12,Guilty Pleasures,Sweet Orange,16,1.2,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-13,High Caliber,Black Cherry Pina Colada,24,18.0,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-14,Mister,Chai Tea,18,16.9,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-15,Mister,Apple Ice,12,12.8,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-16,Mister,Saturn,12,10.9,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-17,MyVaporStore,Mocha Lite,24,22.7,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-18,PinkSpotVapors,Wild Blueberry,18,14.9,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-19,PinkSpotVapors,Pink Spot,6,4.7,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-20,PinkSpotVapors,Gummy Bear,6,6.6,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-21,Pure Smoker,Back Country Tobacco,32,36.6,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-22,Pure Smoker,Berrodica,24,27.3,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-23,Top Vapor,Root Beer,36,36.4,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-24,Top Vapor,Tobacco,11,12.9,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-25,Totally Wicked,Peppermint,30,28.8,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-26,Totally Wicked,Sex On The Beach,0,0.8,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-27,Tsunami,Fruit Punch,18,16.5,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-28,Tsunami,Hawaiian tropical,0,BLQ,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-29,Uno Vapor,Cinnamon,12,11.5,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-30,Uno Vapor,Cherry,6,12.2,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-31,Virgin Vapor,Caramel Kona Milkshake,24,24.4,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel
+US-32,Virgin Vapor,Maple French Toast,5,4.9,User-supplied excerpt from 2016 paper; full citation pending,no_supported_match_in_1483_upc_panel

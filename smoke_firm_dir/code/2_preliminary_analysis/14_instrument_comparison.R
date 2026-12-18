@@ -1,9 +1,9 @@
-## First-stage diagnostics only. Inputs are built by 1_build_data/9.
+## First-stage diagnostics only. Inputs are built by 1_build_data/10.
 suppressPackageStartupMessages({library(data.table); library(fixest)})
 source("smoke_firm_dir/code/fxns/1_paths.R")
 out_dir <- file.path(PRELIM_DIR, "instrument_comparison")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-d <- as.data.table(readRDS(file.path(SUPPORT_DIR, "demand_instrument_candidates.rds")))
+d <- as.data.table(readRDS(file.path(SUPPORT_DIR, if (SPECS_VERSION == "fixed") "upc_master_fixed_specs" else "", "demand_instrument_candidates.rds")))
 fwrite(d, file.path(out_dir, "demand_instrument_candidates.csv"))
 results <- list()
 for (tax_name in c("TaxIV","TaxIV_geo")) for (count_name in c("n_brands_3st","n_brands_overlap")) {

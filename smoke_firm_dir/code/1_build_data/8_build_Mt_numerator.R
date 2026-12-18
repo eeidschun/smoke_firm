@@ -39,7 +39,7 @@ source("smoke_firm_dir/code/fxns/1_paths.R")
 
 NCP_CPS_PATH <- "input/NCP/cps_2013-2023.RData"   # demand-side file; edit to your local path
 if (!file.exists(NCP_CPS_PATH))
-  stop("7_build_Mt_numerator.R: demand-side file not found at ", NCP_CPS_PATH,
+  stop("8_build_Mt_numerator.R: demand-side file not found at ", NCP_CPS_PATH,
        " -- set NCP_CPS_PATH.", call. = FALSE)
 load(NCP_CPS_PATH)   # -> cps_yr_all
 

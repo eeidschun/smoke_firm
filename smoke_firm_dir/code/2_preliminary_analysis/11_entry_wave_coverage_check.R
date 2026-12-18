@@ -24,8 +24,8 @@ theme_note <- theme_minimal(base_size = 11) +
 save_plot <- function(p, n, w = 9, h = 5.5)
   ggsave(file.path(out_dir, paste0(n, ".png")), p, width = w, height = h, dpi = 200)
 
-load(file.path(SUPPORT_DIR, "bt_month_t2_niccorr_from_full.RData"))
-load(file.path(SUPPORT_DIR, "upc_month_niccorr_from_full.RData"))
+load(panel_path("brand"))
+load(panel_path("upc"))
 
 bm <- bt_month_t2 %>% mutate(brand = str_trim(brand)) %>% filter(brand != "UNKNOWN") %>%
   group_by(month, brand) %>%

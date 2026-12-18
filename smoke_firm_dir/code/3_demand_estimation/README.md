@@ -99,7 +99,7 @@ instrument exclusion or a complete joint weak-identification assessment.
 ## Reusable product size
 
 Run `Rscript --vanilla smoke_firm_dir/code/0_master.R --stage=characteristics --run`.
-Build step `1_build_data/10_build_product_size.R` also runs in the regular build/all stages.
+Build step `1_build_data/11_build_product_size.R` also runs in the regular build/all stages.
 It extracts monthly raw size attributes into a cache refreshed when raw-file sizes or modification times change.
 User-reviewed decisions live in `input/manual_product_size_corrections.csv`, independent of review outputs.
 Priority: reviewed size, user-confirmed family sizes (JUUL 0.7 mL, NJOY Ace 1.9 mL, Vuse Vibe 1.9 mL), existing manual nicotine size correction, explicit UPC override, then unambiguous raw monthly size (direct per-cartridge field or pack mL/count).

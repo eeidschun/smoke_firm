@@ -31,8 +31,9 @@ upc_ov <- MANUAL_UPC_OVERRIDES %>%
          ov_total    = liq_cart_f * num_cartridges,
          ov_carts    = num_cartridges,
          ov_nicyield = ifelse(!is.na(nic_mg_per_ml), ov_total * nic_mg_per_ml * YIELD_FACTOR, NA_real_),
-         ov_t2       = t2_type) %>%
-  select(upc12, ov_total, ov_carts, ov_nicyield, ov_t2)
+         ov_t2       = t2_type,
+         ov_label    = nic_mg_per_ml) %>%
+  select(upc12, ov_total, ov_carts, ov_nicyield, ov_t2, ov_label)
 
 impmap_path <- file.path(support_dir, "missing_mL_imputation_map.rds")
 impmap_raw  <- if (file.exists(impmap_path)) readRDS(impmap_path) else
@@ -121,10 +122,10 @@ x <- x %>% left_join(corr_lab, by = "upc12") %>%
              brand == "NJOY" & grepl("ACE", descrU) ~ 1.9,
              fam == "vibe" ~ 1.9, TRUE ~ NA_real_),
            liq_cart_corr = coalesce(reviewed_ml, user_family_ml, cmlcart, fam_mlcart, liq_cart_f),
-         liq_total_new = ifelse((!is.na(reviewed_ml) | !is.na(user_family_ml) | !is.na(cmlcart) | !is.na(fam_mlcart)) & !is.na(num_cartridges_f),
-                                liq_cart_corr * num_cartridges_f, liq_total_f),
-         label_clean = coalesce(clabel, fam_label, nic_mg_per_ml_f),
-         nic_new = coalesce(liq_total_new * label_clean * YIELD_FACTOR, ov_nicyield, original_nic * liq_total_new / original_total, nic_yield_tot_f))
+         liq_total_new = coalesce(ov_total, ifelse((!is.na(reviewed_ml) | !is.na(user_family_ml) | !is.na(cmlcart) | !is.na(fam_mlcart)) & !is.na(num_cartridges_f),
+                                liq_cart_corr * num_cartridges_f, liq_total_f)),
+         label_clean = coalesce(ov_label, clabel, fam_label, nic_mg_per_ml_f),
+         nic_new = coalesce(ov_nicyield, liq_total_new * label_clean * YIELD_FACTOR, original_nic * liq_total_new / original_total, nic_yield_tot_f))
 
 upc_month_t2 <- x %>%
   group_by(year_month, brand, upc12, type) %>%
@@ -140,12 +141,16 @@ upc_month_t2 <- x %>%
   mutate(month = as.Date(paste0(year_month, "-01")),
          deliv_mg_per_mL = nic_mg_sum / mL_sum)
 
-save(upc_month_t2, file = file.path(support_dir, "upc_month_niccorr_from_full.RData"))
-cat("\nwrote", file.path(support_dir, "upc_month_niccorr_from_full.RData"),
+upc_output <- if (SPECS_VERSION == "fixed")
+  file.path(support_dir, "upc_master_fixed_specs", "raw_upc_month_t2.RData") else
+  file.path(support_dir, "upc_month_niccorr_from_full.RData")
+dir.create(dirname(upc_output), recursive = TRUE, showWarnings = FALSE)
+save(upc_month_t2, file = upc_output)
+cat("\nwrote", upc_output,
     " (", nrow(upc_month_t2), "rows,", n_distinct(upc_month_t2$upc12), "UPCs )\n")
 
 ## ---- validation against the canonical brand x type x month panel ----
-load(file.path(support_dir, "bt_month_t2_niccorr_from_full.RData"))   # bt_month_t2
+load(if (SPECS_VERSION == "fixed") file.path(support_dir, "upc_master_fixed_specs", "raw_bt_month_t2.RData") else file.path(support_dir, "bt_month_t2_niccorr_from_full.RData"))   # bt_month_t2
 chk <- upc_month_t2 %>%
   group_by(year_month, brand, type) %>%
   summarise(mL_u = sum(mL_sum), nic_u = sum(nic_mg_sum), .groups = "drop") %>%

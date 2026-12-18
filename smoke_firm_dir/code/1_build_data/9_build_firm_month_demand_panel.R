@@ -15,9 +15,9 @@
 ##   p_it_volume_weighted  separate e-liquid-mL-weighted mean UPC price,
 ##               equal to firm real revenue / firm mL; p_it remains unchanged.
 ##   p_F         descriptive fringe revenue / mL (not a demand regressor).
-##   a_it, a_Ft  UPC-unweighted mean delivered mg/mL (fxns/5, same as 2_preliminary_analysis/12).
+##   a_it, a_Ft  UPC-unweighted mean physical mg/mL (fxns/5, same as 2_preliminary_analysis/12).
 ##   M_t         k_t * US adult (18+) population, in mL. k_t = mean monthly mL
-##               per e-cig-buying household in NCP (1_build_data/7), projection-
+##               per e-cig-buying household in NCP (1_build_data/8), projection-
 ##               weighted. Baseline k_t is that year's average of the monthly
 ##               series; M_t_k_monthly and M_t_k_const are robustness variants.
 ##               Adult population is the July estimate for the year, used for
@@ -31,8 +31,8 @@
 ##               can compare them; n_brands_3st is the baseline.
 ##
 ## Inputs: input/upc_month_niccorr_from_full.RData (1_build_data/5),
-##         input/upc_month_store_breadth.rds (1_build_data/6),
-##         input/avg_mL_by_hh_in_ncp.RData (1_build_data/7),
+##         input/upc_month_store_breadth.rds (1_build_data/7),
+##         input/avg_mL_by_hh_in_ncp.RData (1_build_data/8),
 ##         raw/ecig_taxes/ec_tax_cotti_per_mL.RData,
 ##         raw/census_pop/sc-est2020int-alldata6.csv (2013-2019),
 ##         raw/census_pop/sc-est2023-alldata6.csv (2020-2023).
@@ -51,7 +51,7 @@ N_STORES_MIN <- 3
 census_dir <- file.path(FIRM_DIR, "raw", "census_pop")
 
 ## ---- UPC-month sample (same filters as 2_preliminary_analysis/12) ------------------------
-load(file.path(SUPPORT_DIR, "upc_month_niccorr_from_full.RData"))   # upc_month_t2
+load(panel_path("upc"))   # upc_month_t2
 breadth <- readRDS(file.path(SUPPORT_DIR, "upc_month_store_breadth.rds"))
 
 um <- upc_month_t2 %>%
@@ -59,10 +59,12 @@ um <- upc_month_t2 %>%
   filter(brand != "UNKNOWN", units_sum > 0, mL_sum > 0) %>%
   group_by(month, brand, upc12) %>%                       # collapse across T2 type
   summarise(mL_sum = sum(mL_sum), nic_mg_sum = sum(nic_mg_sum),
-            revenue_real = sum(revenue_real), .groups = "drop") %>%
+            revenue_real = sum(revenue_real),
+            nic_mgml = first(nic_mgml),
+            nominal_nicotine_pct = first(nominal_nicotine_pct), .groups = "drop") %>%
   left_join(breadth %>% select(month, upc12, n_stores), by = c("month", "upc12")) %>%
   mutate(n_stores = coalesce(n_stores, 0L),
-         upc_mgml = nic_mg_sum / mL_sum,
+         upc_mgml = nic_mgml,
          upc_price_per_mL = revenue_real / mL_sum, year = year(month))
 um_3 <- um %>% filter(n_stores >= N_STORES_MIN)
 
@@ -147,7 +149,7 @@ demand_mkt <- bm %>%
          p_F  = rev_fringe / mL_fringe) %>%
   left_join(tax_iv, by = "month") %>%
   left_join(n_firms, by = "month") %>%
-  left_join(af$a_Ft %>% select(month, a_Ft), by = "month") %>%
+  left_join(af$a_Ft %>% select(month, a_Ft, a_Ft_nominal_pct), by = "month") %>%
   arrange(month)
 
 ## ---- incumbent x month table (the regression sample) -----------------------
@@ -156,12 +158,12 @@ demand_im <- bm %>%
   left_join(demand_mkt %>% select(month, M_t, M_t_k_monthly, M_t_k_const, s_g, s_0,
                                   mL_inc, mL_fringe, TaxIV, starts_with("n_")),
             by = "month") %>%
-  left_join(af$a_it %>% select(month, brand, a_it), by = c("month", "brand")) %>%
+  left_join(af$a_it %>% select(month, brand, a_it, a_it_nominal_pct), by = c("month", "brand")) %>%
   mutate(s_it   = mL / M_t,
          s_i_g  = s_it / s_g,                                # within-nest share
          y      = log(s_it) - log(s_0),                      # eq. 7 LHS
          ln_s_i_g = log(s_i_g)) %>%                          # eq. 7 within-nest regressor
-  select(month, year, brand, mL, revenue_real, p_it, p_it_volume_weighted, a_it, s_it, s_i_g, s_g, s_0,
+  select(month, year, brand, mL, revenue_real, p_it, p_it_volume_weighted, a_it, a_it_nominal_pct, s_it, s_i_g, s_g, s_0,
          y, ln_s_i_g, TaxIV, starts_with("n_"), M_t, M_t_k_monthly, M_t_k_const) %>%
   arrange(brand, month)
 
@@ -199,6 +201,7 @@ demand_im %>% group_by(brand) %>%
   mutate(across(where(is.double), ~ signif(.x, 3))) %>%
   arrange(years) %>% as.data.frame() %>% print(row.names = FALSE)
 
-save(demand_im, demand_mkt, file = file.path(SUPPORT_DIR, "demand_panel_firm_month.RData"))
-cat("\nWrote", file.path(SUPPORT_DIR, "demand_panel_firm_month.RData"),
+demand_path <- if (SPECS_VERSION == "fixed") file.path(SUPPORT_DIR, "upc_master_fixed_specs", "demand_panel_firm_month.RData") else file.path(SUPPORT_DIR, "demand_panel_firm_month.RData")
+save(demand_im, demand_mkt, file = demand_path)
+cat("\nWrote", demand_path,
     sprintf("(demand_im: %d rows, demand_mkt: %d rows)\n", nrow(demand_im), nrow(demand_mkt)))

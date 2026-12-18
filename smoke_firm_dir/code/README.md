@@ -17,7 +17,7 @@ nicotine-correction method and the required rebuild order.
 code/
   0_master.R
   fxns/                              shared helpers, sourced by callers
-  1_build_data/                      numbered builders 1?9
+  1_build_data/                      numbered builders 1-11
     audit_manual_refinement/         numbered historical audits 1?7
   2_preliminary_analysis/             numbered analyses 1?14
     audit_demand_side/               numbered reference scripts 1?2
@@ -28,6 +28,17 @@ code/
 Run the master from the repository root. It uses an explicit ordered manifest,
 not a recursive directory scan. Each script runs in a separate `Rscript --vanilla`
 process, so its `rm(list = ls())` cannot erase the master or another script's state.
+
+Fixed UPC specifications are the default. Run these two commands in order:
+`Rscript smoke_firm_dir/code/0_master.R --stage=build --run`
+and `Rscript smoke_firm_dir/code/0_master.R --stage=preliminary --run`.
+Fixed build mode runs steps 3, 5, 6, and 9-11 from the cleaned RMS files
+and saved raw-attribute caches. Fixed preliminary mode reads the UPC and brand panels in
+`input/upc_master_fixed_specs/` and writes outputs under
+`output/prelim_analysis/`. Step 6 builds fixed cartridge counts for
+the CDC-standardized comparison in preliminary step 5.
+The full upstream build (steps 1-5 and 7) still needs 11 annual cleaned RMS
+files; only 5 are available in this checkout.
 
 ```sh
 # Show the default plan without writing outputs:
@@ -44,20 +55,20 @@ Stages are `all`, `build`, `preliminary`, `instruments`, and `demand`.
 Run `Rscript smoke_firm_dir/code/0_master.R --stage=demand --run` to estimate
 and report both demand specifications from the saved candidate input.
 See [the demand README](3_demand_estimation/README.md) for assumptions and outputs. Without `--run`,
-the master only prints a plan. Cached build mode runs builder 9 only; rebuild
-mode runs builders 2?6, 8, 9. External builders 1 (SCC) and 7 (NCP) are manual
+the master only prints a plan. Cached build mode runs builders 10 and 11; rebuild
+mode runs builders 2-7 and 9-11. External builders 1 (SCC) and 8 (NCP) are manual
 prerequisites. Rebuild mode backs up top-level support data before writing and
 forces the geography cache to refresh. `RAW_DIR` prefers `raw/cleaned_RMS/` and
 falls back to the older repository-root `input/` if needed. Input checks stop
 execution before a script with missing prerequisites is launched.
 
-Builder **9_build_geographic_instruments.R** now writes
+Builder **10_build_geographic_instruments.R** now writes
 `input/demand_instrument_candidates.rds` and uses
 `input/brand_state_month_presence.rds`. This is the demand-estimation
 input, including both original and revised instruments. It does not replace the
 canonical panel. Preliminary **14_instrument_comparison.R** only reads that
 input and writes diagnostics and a CSV export. To refresh geographic presence
-outside full rebuild mode, set `REBUILD_GEO_PRESENCE=1` before running builder 9.
+outside full rebuild mode, set `REBUILD_GEO_PRESENCE=1` before running builder 10.
 The old output-directory cache is retained as provenance, but is no longer read.
 
 ### Which files are outside the routine run?
@@ -66,7 +77,7 @@ The old output-directory cache is retained as provenance, but is no longer read.
 |---|---|
 | Preliminary `8_rebuild_corrected_requested_figures.R` | Deleted on 2026-10-01 after confirming its four output figures are already produced by scripts 1 and 2. |
 | Build `1_clean_RMS_from_raw_to_most_detailed.R` | Active upstream cleaner requiring SCC inputs; not obsolete, not run locally. |
-| Build `7_build_Mt_numerator.R` | Active upstream NCP builder requiring external purchases; existing output used locally. |
+| Build `8_build_Mt_numerator.R` | Active upstream NCP builder requiring external purchases; existing output used locally. |
 | Build `4_build_cart_counts_t2.R` | Used by the CDC-standardized descriptive comparison (preliminary 5), not needed for demand estimation itself. |
 | Manual audits 1?6 | Historical nicotine/VUSE investigations; corrections already incorporated into current builders. |
 | Manual audit 7 | Optional regeneration of the entry-wave cache used by preliminary 11. |
@@ -135,10 +146,11 @@ RAW_DIR/full_<yr>_7467_<yr>.RData      store × week × UPC, one file per year
    ├─ 1_build_data/3 ──► input/bt_month_t2_niccorr_from_full.RData   brand × type × month  ◄── CANONICAL
    ├─ 1_build_data/4 ──► output/.../cart_counts_by_type_month.csv
    ├─ 1_build_data/5 ──► input/upc_month_niccorr_from_full.RData     brand × UPC × type × month
-   └─ 1_build_data/6 ──► input/upc_month_store_breadth.rds          UPC × month store counts
+   ├─ 1_build_data/6 ──► input/upc_master_fixed_specs/ (fixed-spec panel branch)
+   └─ 1_build_data/7 ──► input/upc_month_store_breadth.rds          UPC × month store counts
                      │
-   NCP (demand side) ─ 1_build_data/7 ──► input/avg_mL_by_hh_in_ncp.RData   k_t for M_t
-   5 + 6 + 7 + taxes + Census ─ 1_build_data/8 ──► input/demand_panel_firm_month.RData   Stage 1 sample
+   NCP (demand side) ─ 1_build_data/8 ──► input/avg_mL_by_hh_in_ncp.RData   k_t for M_t
+   5 + 7 + 8 + taxes + Census ─ 1_build_data/9 ──► input/demand_panel_firm_month.RData   Stage 1 sample
                      │
                      ▼
               2_preliminary_analysis/1–13  ──►  output/prelim_analysis/<topic>/  (figures, CSVs)
@@ -179,7 +191,7 @@ its header.
   `N_STORES_MIN = 3` distinct stores are dropped in `2_preliminary_analysis/12` and `13`.
   These are mostly a few stores clearing old stock: about 19% of UPC-months
   but only about 0.01% of mL. The threshold is a raw store count, not a share
-  of the month's store panel. `1_build_data/6` explains why.
+  of the month's store panel. `1_build_data/7` explains why.
 - **Prices.** `revenue_real` is deflated by CPI. `revenue_nom` is nominal.
   The Stage 1 firm-month price `p_it` is the simple mean of eligible UPC-month
   prices, each computed as real revenue / mL sold after collapsing T2 rows.
@@ -200,7 +212,7 @@ All are in `input/` (`SUPPORT_DIR`).
 |---|---|---|---|
 | **`bt_month_t2_niccorr_from_full.RData`** → `bt_month_t2` | brand × T2 type × month (2013-01 … 2023-12, ~4.9k rows) | `units_sum`, `mL_sum`, `revenue_nom`, `revenue_real`, `nic_mg_sum`, `mL_sq_times_unit_sum`, plus cell ratios `price_per_mL`, `nic_mg_per_mL`, `avg_mL_per_ecig`, `P_hom_cell`, `N_hom_cell`, `mL_share` | `1_build_data/3` |
 | `upc_month_niccorr_from_full.RData` → `upc_month_t2` | brand × UPC × T2 type × month (~43k rows) | same sums as above, plus `upc12`, `descr`, `label_mg_per_mL`, `deliv_mg_per_mL` | `1_build_data/5` |
-| `upc_month_store_breadth.rds` | UPC × month | `n_stores`, `n_stores_month_total`, `store_share` | `1_build_data/6` |
+| `upc_month_store_breadth.rds` | UPC × month | `n_stores`, `n_stores_month_total`, `store_share` | `1_build_data/7` |
 | `missing_mL_imputation_map.rds`, `t2_impute_cache.rds` | UPC | imputed mL and nicotine for UPCs with a missing `liq_total_f` | `1_build_data/2` |
 | `manual_nic_corrections.csv`, `label_maps.RData` | UPC / label | hand-verified nicotine corrections and label maps | by hand / `1_build_data/audit_manual_refinement/` |
 | `entry_wave_store_cache.rds` | store × month | store coverage for the 2021 entry-wave check | `1_build_data/audit_manual_refinement/7` |
@@ -238,7 +250,7 @@ order doesn't matter.
 | 5 | `build_upc_month_niccorr.R` | `RAW_DIR/full_*`, imputation map, `fxns/2,3`, the canonical panel (for validation) | `input/upc_month_niccorr_from_full.RData`: the same row-level corrections as 3, kept at UPC level |
 | 6 | `build_upc_month_store_breadth.R` | `RAW_DIR/full_*` | `input/upc_month_store_breadth.rds`: distinct stores selling each UPC each month, as a raw count and as a share of that month's e-cig store panel. Feeds the breadth filter in `2_preliminary_analysis/12` and `13` |
 | 7 | `build_Mt_numerator.R` | the demand-side Nielsen Consumer Panel purchase file (**not in this repo**; set `NCP_CPS_PATH`) | `input/avg_mL_by_hh_in_ncp.RData`: mean monthly e-liquid mL per e-cig-buying household, simple and projection-weighted. This is `k_t` in the market size `M_t = k_t × US adults`. **Already supplied**; not runnable here |
-| 8 | `build_firm_month_demand_panel.R` | `1_build_data/5`, `1_build_data/6`, `1_build_data/7` outputs, `raw/ecig_taxes/ec_tax_cotti_per_mL.RData`, `raw/census_pop/sc-est20*-alldata6.csv` | `input/demand_panel_firm_month.RData`: the Stage 1 nested-logit sample. `demand_im` has one row per incumbent × month (7% rule) with price (real $/mL), `a_it`, shares, eq. 7's LHS and within-nest term, and the instruments. `demand_mkt` has one row per month with fringe and outside shares, `M_t` and its robustness variants, `TaxIV_t` (population-weighted state tax, real $/mL), active-firm counts and `a_Ft` |
+| 9 | `build_firm_month_demand_panel.R` | `1_build_data/5`, `1_build_data/7`, `1_build_data/8` outputs, `raw/ecig_taxes/ec_tax_cotti_per_mL.RData`, `raw/census_pop/sc-est20*-alldata6.csv` | `input/demand_panel_firm_month.RData`: the Stage 1 nested-logit sample. `demand_im` has one row per incumbent × month (7% rule) with price (real $/mL), `a_it`, shares, eq. 7's LHS and within-nest term, and the instruments. `demand_mkt` has one row per month with fringe and outside shares, `M_t` and its robustness variants, `TaxIV_t` (population-weighted state tax, real $/mL), active-firm counts and `a_Ft` |
 
 Steps 2–6 each read all 11 raw files and take several minutes. Step 2 only needs
 re-running when the imputation logic changes; the map it writes is committed.
@@ -261,8 +273,8 @@ the historical rebuild order, not dependency.
 | 9 | `ecig_type_schematics.R` | `p_and_n_decomp_t2/` | labelled drawings of the three T2 form factors (not to scale) | — |
 | 10 | `ebe_diagnostics.R` | `firm_dynamics_ebe/` | firm-dynamics diagnostics for the EBE model, items 7.1/7.2/7.4/7.5 of the 08_27_2026 note: active-firm counts, first appearance, top-5 tenure, learning regressions, mL- vs UPC-weighted nicotine | canonical + UPC-month panels |
 | 11 | `entry_wave_coverage_check.R` | `firm_dynamics_ebe/` | the 09_01_2026 note: the 2021 burst of new brands comes from changes in RMS store coverage and product classification, not from real entry | `input/entry_wave_store_cache.rds` from `1_build_data/audit_manual_refinement/7` |
-| 12 | `supply_model_nicotine_state.R` | `supply_model_state/` | **supply-model state variables.** Incumbents are firms with annual mL share > 7%, fixed for the year (3–6 per year). `a_it` is the UPC-unweighted mean delivered mg/mL for every firm ever an incumbent, over its full monthly history, with an `is_incumbent_that_year` flag. `a_Ft` is the pooled fringe, where fringe means everyone outside that year's incumbents. Also writes the annual roster, `roster_7pct_vs_top5.csv` (firm-years that moved when the roster switched from top-5 to 7%, 2026-09-25), breadth-filter sensitivity, `roster_diff_vs_unfiltered.csv` (the filter changes 0 roster firm-years) and two trajectory figures | `1_build_data/5`, `1_build_data/6`, `fxns/5` |
-| 13 | `national_nicotine.R` | `p_and_n_decomp_t2/` | national monthly mg/mL, mL-weighted and pooled across types, on the same subset as 12 (≥3 stores, no UNKNOWN), with the Sep 2018 FDA letters marked (`nic_mg_per_mL_national.png; national_monthly_nicotine.csv`). Within 0.25 mg/mL of the unfiltered pooled line from 1 | `1_build_data/5`, `1_build_data/6` |
+| 12 | `supply_model_nicotine_state.R` | `supply_model_state/` | **supply-model state variables.** Incumbents are firms with annual mL share > 7%, fixed for the year (3–6 per year). `a_it` is the UPC-unweighted mean delivered mg/mL for every firm ever an incumbent, over its full monthly history, with an `is_incumbent_that_year` flag. `a_Ft` is the pooled fringe, where fringe means everyone outside that year's incumbents. Also writes the annual roster, `roster_7pct_vs_top5.csv` (firm-years that moved when the roster switched from top-5 to 7%, 2026-09-25), breadth-filter sensitivity, `roster_diff_vs_unfiltered.csv` (the filter changes 0 roster firm-years) and two trajectory figures | `1_build_data/5`, `1_build_data/7`, `fxns/5` |
+| 13 | `national_nicotine.R` | `p_and_n_decomp_t2/` | national monthly mg/mL, mL-weighted and pooled across types, on the same subset as 12 (≥3 stores, no UNKNOWN), with the Sep 2018 FDA letters marked (`nic_mg_per_mL_national.png; national_monthly_nicotine.csv`). Within 0.25 mg/mL of the unfiltered pooled line from 1 | `1_build_data/5`, `1_build_data/7` |
 
 ## `1_build_data/audit_manual_refinement/` — one-off audits (provenance, not re-run)
 
@@ -300,7 +312,7 @@ Start from the raw `full_*` files already in `RAW_DIR`:
 1. `1_build_data/2`, only if the imputation logic changed. The committed map is
    otherwise enough.
 2. `1_build_data/3`: the canonical panel. **Back up the existing one first.**
-3. `1_build_data/4`, `1_build_data/5`, `1_build_data/6`, in any order.
+3. Run `1_build_data/4` and `1_build_data/7` as needed; run `1_build_data/5` before `1_build_data/6`.
 4. `2_preliminary_analysis/1`–`13`. Run `8` before `2` if you want 2's ★ composition chart
    to survive (see Gotchas).
 5. Only if the audit format of `investment_proxy/top5_upc_per_year.csv` is
@@ -327,7 +339,7 @@ Start from the raw `full_*` files already in `RAW_DIR`:
   also swings from about 12k to 29k stores over the sample. See
   `output/personal_notes/09_24_2026_rms_coverage_and_incumbent_threshold_note_ai.md`.
 
-## External prerequisites for builders 1 and 7
+## External prerequisites for builders 1 and 8
 
 Both scripts are retained. Their opening comments now list exact file locations,
 required objects/columns and output destinations. Builder 1 expects the SCC
@@ -337,4 +349,10 @@ Builder 7 expects `input/NCP/cps_2013-2023.RData` relative to the repository roo
 or an explicitly edited `NCP_CPS_PATH`. Neither is automatically run by the master.
 
 
-Product characteristics: build script `1_build_data/10_build_product_size.R` produces reusable UPC-month sizes and firm-month unweighted averages. Run only this step with `Rscript --vanilla smoke_firm_dir/code/0_master.R --stage=characteristics --run`. See `3_demand_estimation/README.md` for definitions, coverage rules and output paths.
+Product characteristics: build script `1_build_data/11_build_product_size.R` produces reusable UPC-month sizes and firm-month unweighted averages. Run only this step with `Rscript --vanilla smoke_firm_dir/code/0_master.R --stage=characteristics --run`. See `3_demand_estimation/README.md` for definitions, coverage rules and output paths.
+
+## Fixed UPC nicotine conversion (December 2026)
+
+Builder 6 applies `fxns/6_nicotine_conversion_rules.R` to the static UPC specifications before making monthly observations. Its output `input/upc_master_fixed_specs/nicotine_conversion_crosswalk.csv` records the prior mg/mL, nominal percentage and origin, physical `nic_mgml`, w/w or w/v basis when known, product line, rule, status, source, and a MarkTen 1.16-density scenario that is excluded from the baseline. The rule table includes explicit JUUL, Vuse line, NJOY line, Logic Power/Pro, myblu, Leap Pod, and BIDI conversions. Disposable and unresolved lines retain their previous mg/mL provisionally. The five early Vuse Solo kit strengths are provisional. Hardware-only UPCs have zero concentration and are excluded from liquid panels.
+
+Demand and supply firm-characteristic builders use physical `nic_mgml`, retaining their existing scaling and model structure. Total nicotine content and delivery/yield measures remain distinct from concentration. The UPC-month and firm-month panels also carry nominal percentage, but it is not a second demand regressor. Run build step 6, then steps 9–11 and the preliminary and demand stages after changing any rule. The old paper master and variable-spec archive are not overwritten. Demand estimates, recovered costs, transition estimates, and dynamic solutions computed before a concentration change require separate regeneration; no stale solution should be combined with a new panel.

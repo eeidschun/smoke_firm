@@ -7,7 +7,7 @@
 ##
 ## Input contract: `um`, a UPC-month table already collapsed to one row per
 ## (month, brand, upc12) with columns mL_sum, nic_mg_sum,
-## upc_mgml = nic_mg_sum / mL_sum, year = year(month), UNKNOWN already
+## upc_mgml = corrected nic_mgml, year = year(month), UNKNOWN already
 ## dropped -- see either caller's "load UPC-month panel" block.
 ## ============================================================================
 suppressPackageStartupMessages({ library(tidyverse); library(lubridate) })
@@ -53,7 +53,9 @@ build_a_it_and_fringe <- function(um, roster) {
 
   a_it_raw <- um_tracked %>%
     group_by(month, brand) %>%
-    summarise(a_it = mean(upc_mgml), n_active_upcs = n(), .groups = "drop")
+    summarise(a_it = mean(upc_mgml),
+              a_it_nominal_pct = mean(nominal_nicotine_pct),
+              n_active_upcs = n(), .groups = "drop")
 
   full_grid <- tidyr::crossing(brand = tracked_firms,
                                 month = seq(min(um$month), max(um$month), by = "month"))
@@ -73,7 +75,9 @@ build_a_it_and_fringe <- function(um, roster) {
   fringe_upcs <- um %>% anti_join(roster, by = c("year", "brand"))
   a_Ft <- fringe_upcs %>%
     group_by(month) %>%
-    summarise(a_Ft = mean(upc_mgml), n_active_upcs = n(),
+    summarise(a_Ft = mean(upc_mgml),
+              a_Ft_nominal_pct = mean(nominal_nicotine_pct),
+              n_active_upcs = n(),
               n_fringe_brands = n_distinct(brand), .groups = "drop")
 
   list(a_it = a_it, a_Ft = a_Ft, tracked_firms = tracked_firms)
@@ -112,7 +116,7 @@ plot_a_it_single <- function(a_it, a_Ft, tracked_firms, title, subtitle) {
               linewidth = 1.05) +
     scale_color_manual(values = setNames(scales::hue_pal()(length(tracked_firms)), tracked_firms)) +
     labs(title = title, subtitle = subtitle,
-         x = NULL, y = "delivered nicotine (mg/mL)", color = NULL, caption = event_caption) +
+         x = NULL, y = "physical nicotine concentration (mg/mL)", color = NULL, caption = event_caption) +
     .a_it_theme() +
     theme(plot.caption = element_text(hjust = 0, size = 8, color = "grey40"))
 }
@@ -139,7 +143,7 @@ plot_a_it_facets <- function(a_it, a_Ft, roster, title, subtitle) {
               color = "#1f78b4", linewidth = 0.9) +
     facet_wrap(~brand, scales = "free_y", ncol = 4) +
     labs(title = title, subtitle = subtitle,
-         x = NULL, y = "delivered nicotine (mg/mL)", caption = event_caption) +
+         x = NULL, y = "physical nicotine concentration (mg/mL)", caption = event_caption) +
     .a_it_theme() +
     theme(plot.caption = element_text(hjust = 0, size = 8, color = "grey40"),
           legend.position = "none", strip.text = element_text(face = "bold"))

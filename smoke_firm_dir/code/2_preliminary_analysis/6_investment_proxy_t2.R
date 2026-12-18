@@ -6,7 +6,7 @@ rm(list = ls()); suppressPackageStartupMessages({ library(tidyverse); library(lu
 source("smoke_firm_dir/code/fxns/1_paths.R")
 out_dir <- file.path(PRELIM_DIR, "investment_proxy")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-load(file.path(SUPPORT_DIR, "bt_month_t2_niccorr_from_full.RData")); df <- bt_month_t2  # nic-corrected panel
+load(panel_path("brand")); df <- bt_month_t2  # nic-corrected panel
 df$year <- as.integer(format(df$month, "%Y"))
 save_plot <- function(p, name, w = 12, h = 7.5)
   ggsave(file.path(out_dir, paste0(name, ".png")), p, width = w, height = h, dpi = 200)

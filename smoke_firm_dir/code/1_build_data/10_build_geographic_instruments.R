@@ -4,8 +4,8 @@
 ## Counts include all identified brands, including the focal brand, once each.
 suppressPackageStartupMessages({library(data.table)})
 source("smoke_firm_dir/code/fxns/1_paths.R")
-load(file.path(SUPPORT_DIR, "demand_panel_firm_month.RData"))
-load(file.path(SUPPORT_DIR, "upc_month_niccorr_from_full.RData"))
+load(if (SPECS_VERSION == "fixed") file.path(SUPPORT_DIR, "upc_master_fixed_specs", "demand_panel_firm_month.RData") else file.path(SUPPORT_DIR, "demand_panel_firm_month.RData"))
+load(panel_path("upc"))
 u <- as.data.table(upc_month_t2)
 u[, brand := trimws(brand)]
 u <- unique(u[brand != "UNKNOWN" & units_sum > 0 & mL_sum > 0,
@@ -13,10 +13,21 @@ u <- unique(u[brand != "UNKNOWN" & units_sum > 0 & mL_sum > 0,
 b <- as.data.table(readRDS(file.path(SUPPORT_DIR, "upc_month_store_breadth.rds")))
 u <- merge(u, b[n_stores >= 3, .(year_month, upc12)], by=c("year_month","upc12"))
 stopifnot(!anyDuplicated(u[, .(year_month, upc12)]))
-cache <- file.path(SUPPORT_DIR, "brand_state_month_presence.rds")
+cache <- if (SPECS_VERSION == "fixed") file.path(SUPPORT_DIR, "upc_master_fixed_specs", "brand_state_month_presence.rds") else file.path(SUPPORT_DIR, "brand_state_month_presence.rds")
 if (file.exists(cache) && Sys.getenv("REBUILD_GEO_PRESENCE", "0") != "1") {
   presence <- readRDS(cache)
 } else {
+  if (SPECS_VERSION == "fixed") {
+    cache_files <- list.files(file.path(SUPPORT_DIR, "raw_attribute_month_cache"), pattern="\\.rds$", full.names=TRUE)
+    stopifnot(length(cache_files)==11L)
+    presence <- rbindlist(lapply(cache_files, function(f) {
+      z <- readRDS(f)$state_upc
+      stopifnot(!is.null(z))
+      unique(merge(as.data.table(z), u, by=c("year_month","upc12"))[,.(year_month,brand,STATE)])
+    }))
+    presence <- unique(presence)
+    saveRDS(presence, cache)
+  } else {
   raw_dir <- if (dir.exists(RAW_DIR)) RAW_DIR else "input"
   files <- list.files(raw_dir, pattern="^full_.*7467.*\\.RData$", full.names=TRUE)
   stopifnot(length(files)==11)
@@ -42,6 +53,7 @@ if (file.exists(cache) && Sys.getenv("REBUILD_GEO_PRESENCE", "0") != "1") {
     ans
   }))
   saveRDS(presence, cache)
+  }
 }
 read_pop <- function(file, years) {
   p <- fread(file.path(FIRM_DIR,"raw","census_pop",file))
@@ -69,5 +81,5 @@ d <- as.data.table(demand_im)
 d[,year_month:=format(month,"%Y-%m")]
 d <- merge(d,geo,by=c("year_month","brand"),all.x=TRUE)
 stopifnot(nrow(d)==nrow(demand_im),!anyNA(d))
-saveRDS(d, file.path(SUPPORT_DIR, "demand_instrument_candidates.rds"))
+saveRDS(d, if (SPECS_VERSION == "fixed") file.path(SUPPORT_DIR, "upc_master_fixed_specs", "demand_instrument_candidates.rds") else file.path(SUPPORT_DIR, "demand_instrument_candidates.rds"))
 cat("Wrote demand_instrument_candidates.rds:", nrow(d), "rows\n")

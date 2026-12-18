@@ -7,7 +7,7 @@ suppressPackageStartupMessages({ library(tidyverse); library(lubridate) })
 source("smoke_firm_dir/code/fxns/1_paths.R")
 output_dir <- file.path(PRELIM_DIR, "p_and_n_decomp_t2")
 fxn("4_event_lines_t2.R")   # events, event_layers(), event_caption
-load(file.path(SUPPORT_DIR, "bt_month_t2_niccorr_from_full.RData"))  # bt_month_t2
+load(panel_path("brand"))  # bt_month_t2
 df <- bt_month_t2
 
 save_plot <- function(p, name, w = 10, h = 5.5)

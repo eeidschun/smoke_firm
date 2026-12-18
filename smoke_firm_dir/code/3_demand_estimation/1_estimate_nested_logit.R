@@ -3,14 +3,15 @@
 ## Both endogenous regressors jointly use TaxIV_geo and the selected count.
 ## Baseline: intercept, no fixed effects, no regression weights; month-clustered
 ## inference. This does not address dependence across months or prove exclusion.
-## Input: input/demand_instrument_candidates.rds (build/9).
+## Input: the selected version of demand_instrument_candidates.rds.
 ## Outputs: output/demand_estimation/; canonical inputs are never overwritten.
 rm(list = ls())
 suppressPackageStartupMessages({library(data.table); library(fixest)})
 source("smoke_firm_dir/code/fxns/1_paths.R")
 out_dir <- file.path(OUT_DIR, "demand_estimation")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-input <- file.path(SUPPORT_DIR, "demand_instrument_candidates.rds")
+input <- file.path(SUPPORT_DIR, if (SPECS_VERSION == "fixed")
+  "upc_master_fixed_specs" else "", "demand_instrument_candidates.rds")
 d <- as.data.table(readRDS(input))
 needed <- c("month", "year", "brand", "y", "p_it", "a_it", "ln_s_i_g",
             "s_it", "s_g", "s_0", "TaxIV_geo", "n_brands_3st", "n_brands_overlap")

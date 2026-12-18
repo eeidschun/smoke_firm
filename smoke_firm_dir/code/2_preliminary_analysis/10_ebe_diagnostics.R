@@ -34,7 +34,7 @@ theme_note <- theme_minimal(base_size = 11) +
 BLUE <- "#1f78b4"; RED <- "#e31a1c"; GREY <- "grey55"
 
 ## ---- base brand x month panel (collapse product type) -----------------------
-load(file.path(SUPPORT_DIR, "bt_month_t2_niccorr_from_full.RData"))   # bt_month_t2
+load(panel_path("brand"))   # bt_month_t2
 
 bm <- bt_month_t2 %>%
   mutate(brand = str_trim(brand)) %>%
@@ -300,7 +300,7 @@ save_plot(p3b, "d3_learning_scatter", w = 10, h = 6)
 ## 7.5  Product-offering-set (UPC count) dynamics + nicotine-weighting check
 ## Monthly, from the corrected brand x UPC x month panel.
 ## ===========================================================================
-load(file.path(SUPPORT_DIR, "upc_month_niccorr_from_full.RData"))   # upc_month_t2
+load(panel_path("upc"))   # upc_month_t2
 um <- upc_month_t2 %>% mutate(brand = str_trim(brand)) %>%
   filter(brand != "UNKNOWN", units_sum > 0, mL_sum > 0)
 

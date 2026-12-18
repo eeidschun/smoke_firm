@@ -31,6 +31,16 @@ FXN_DIR     <- file.path(CODE_DIR, "fxns")
 SUPPORT_DIR <- file.path(FIRM_DIR, "input")
 OUT_DIR     <- file.path(FIRM_DIR, "output")
 PRELIM_DIR  <- file.path(OUT_DIR, "prelim_analysis")
+SPECS_VERSION <- Sys.getenv("SMOKE_SPECS_VERSION", "fixed")
+stopifnot(SPECS_VERSION %in% c("legacy", "fixed"))
+panel_path <- function(kind = c("brand", "upc")) {
+  kind <- match.arg(kind)
+  if (SPECS_VERSION == "fixed")
+    return(file.path(SUPPORT_DIR, "upc_master_fixed_specs",
+      if (kind == "brand") "bt_month_t2_static.RData" else "upc_month_t2_static.RData"))
+  file.path(SUPPORT_DIR,
+    if (kind == "brand") "bt_month_t2_niccorr_from_full.RData" else "upc_month_niccorr_from_full.RData")
+}
 RAW_DIR     <- file.path(FIRM_DIR, "raw", "cleaned_RMS")
 ## Older checkouts store the same annual cleaned files in repo-root input/.
 if (!dir.exists(RAW_DIR)) {

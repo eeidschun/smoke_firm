@@ -12,6 +12,11 @@ unique_value <- function(x) {
   if (length(v) == 1L) v else NA_real_
 }
 attribute_path <- file.path(SUPPORT_DIR, "product_size_attribute_cache.rds")
+if (SPECS_VERSION == "fixed") {
+  stopifnot(file.exists(attribute_path))
+  cache <- readRDS(attribute_path)
+  stopifnot(!is.null(cache$data))
+} else {
 raw_files <- sort(list.files(RAW_DIR, "^full_.*7467.*\\.RData$", full.names = TRUE))
 stopifnot(length(raw_files) == 11L)
 info <- file.info(raw_files)
@@ -29,6 +34,7 @@ if (is.null(cache) || !identical(cache$signature, signature)) {
   })
   cache <- list(signature = signature, data = bind_rows(parts))
   saveRDS(cache, attribute_path)
+}
 }
 attributes <- cache$data %>% mutate(upc12 = pad(upc),
   month = as.Date(paste0(year_month, "-01")),
@@ -49,7 +55,7 @@ nic <- read.csv(file.path(SUPPORT_DIR, "manual_nic_corrections.csv"),
                 colClasses = c(upc12 = "character")) %>%
   transmute(upc12 = pad(upc12), corrected_size = positive(true_mL_per_cart))
 ov <- MANUAL_UPC_OVERRIDES %>% transmute(upc12 = pad(upc), override_size = positive(liq_cart_f))
-load(file.path(SUPPORT_DIR, "upc_month_niccorr_from_full.RData"))
+load(panel_path("upc"))
 breadth <- readRDS(file.path(SUPPORT_DIR, "upc_month_store_breadth.rds"))
 upc <- upc_month_t2 %>% filter(brand != "UNKNOWN", units_sum > 0, mL_sum > 0) %>%
   group_by(month, brand, upc12) %>% summarise(
@@ -83,6 +89,19 @@ upc <- upc_month_t2 %>% filter(brand != "UNKNOWN", units_sum > 0, mL_sum > 0) %>
     eligible_3stores = !is.na(n_stores) & n_stores >= 3,
     reviewed_pack_ml = reviewed_size * reviewed_count,
     reviewed_pack_differs = !is.na(reviewed_pack_ml) & abs(reviewed_pack_ml - panel_ml_per_pack) > 1e-6)
+if (SPECS_VERSION == "fixed") {
+  fixed_size <- read.csv(file.path(SUPPORT_DIR, "upc_master_fixed_specs",
+                                    "static_upc_specifications_1483.csv"),
+                         colClasses = c(upc12 = "character")) %>%
+    select(upc12, fixed_ml_per_cartridge = ml_per_cartridge)
+  upc <- upc %>% left_join(fixed_size, by = "upc12")
+  stopifnot(!anyNA(upc$fixed_ml_per_cartridge))
+  upc <- upc %>% mutate(ml_per_cartridge = fixed_ml_per_cartridge,
+                        size_source = "fixed_upc_master",
+                        size_type = panel_types,
+                        device_size_eligible = size_type %in% c("Closed pod", "Disposable")) %>%
+    select(-fixed_ml_per_cartridge)
+}
 stopifnot(!anyDuplicated(upc[c("month", "brand", "upc12")]))
 ## Device mean excludes bottles and unresolved/mixed classifications explicitly.
 ## Strict mean is NA if any eligible device UPC lacks a size; observed mean is
@@ -102,12 +121,12 @@ firm <- upc %>% filter(eligible_3stores) %>% group_by(month, brand) %>% summaris
   device_size_coverage = if (n_device_upcs > 0) n_device_size_known / n_device_upcs else NA_real_,
   .groups = "drop")
 stopifnot(!anyDuplicated(firm[c("month", "brand")]))
-saveRDS(upc, file.path(SUPPORT_DIR, "product_size_upc_month.rds"))
+saveRDS(upc, if (SPECS_VERSION == "fixed") file.path(SUPPORT_DIR, "upc_master_fixed_specs", "product_size_upc_month.rds") else file.path(SUPPORT_DIR, "product_size_upc_month.rds"))
 firm <- firm %>% mutate(log_upc_variety = log(n_upcs))
-saveRDS(firm, file.path(SUPPORT_DIR, "product_characteristics_firm_month.rds"))
+saveRDS(firm, if (SPECS_VERSION == "fixed") file.path(SUPPORT_DIR, "upc_master_fixed_specs", "product_characteristics_firm_month.rds") else file.path(SUPPORT_DIR, "product_characteristics_firm_month.rds"))
 out <- file.path(OUT_DIR, "demand_estimation", "product_size_review")
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
-load(file.path(SUPPORT_DIR, "demand_panel_firm_month.RData"))
+load(if (SPECS_VERSION == "fixed") file.path(SUPPORT_DIR, "upc_master_fixed_specs", "demand_panel_firm_month.RData") else file.path(SUPPORT_DIR, "demand_panel_firm_month.RData"))
 coverage <- demand_im %>% select(month, brand) %>% left_join(firm, by = c("month", "brand"))
 write.csv(coverage, file.path(out, "firm_month_size_coverage.csv"), row.names = FALSE)
 write.csv(upc %>% filter(eligible_3stores) %>% semi_join(demand_im, by = c("month", "brand")) %>%

@@ -1,5 +1,5 @@
 ## ============================================================================
-## Construct a_{i,t}: the UPC-unweighted average delivered nicotine (mg/mL)
+## Construct a_{i,t}: the UPC-unweighted average physical nicotine concentration (mg/mL)
 ## across each incumbent's active UPCs, monthly -- the quality-state input to
 ## the supply-side demand system (see the companion model note §3, and the
 ## solution appendix §1). Same UPC-unweighted convention as the 08_27_2026
@@ -22,8 +22,8 @@
 ## panel: the question ("is this UPC genuinely stocked somewhere, or is a
 ## handful of stores just unloading it") is about absolute retail footprint,
 ## not about keeping pace with however large Nielsen's tracked panel happens
-## to be that year -- see 1_build_data/6's header for the fuller argument. Needs
-## input/upc_month_store_breadth.rds from 1_build_data/6 (raw-file scan, run once).
+## to be that year -- see 1_build_data/7's header for the fuller argument. Needs
+## input/upc_month_store_breadth.rds from 1_build_data/7 (raw-file scan, run once).
 ##
 ## Incumbent roster (as of 2026-09-25): a firm is an incumbent for calendar
 ## year Y iff its annual mL share among identified brands (UNKNOWN excluded,
@@ -42,7 +42,7 @@
 ## inside the firm's own incumbent years, for reference only.
 ##
 ## a_{i,t} is UPC-level (collapsed across T2 type first, in case the same
-## upc12 spans multiple type rows in a month): mg/mL = nic_mg_sum / mL_sum per
+## upc12 spans multiple type rows in a month): mg/mL = corrected nic_mgml per
 ## UPC-month, then a plain mean across a brand's (or the fringe's pooled)
 ## active UPCs that month. A top-5 firm with zero active UPCs in some month
 ## (a temporary gap within its incumbent year) gets NA, not 0 -- 0 mg/mL would
@@ -59,17 +59,19 @@ fxn("5_supply_model_state_fxns.R")   # build_share_roster(), build_top5_roster()
 N_STORES_MIN <- 3
 
 ## ---- load UPC-month panel, drop UNKNOWN (not a firm) ----------------------
-load(file.path(SUPPORT_DIR, "upc_month_niccorr_from_full.RData"))   # upc_month_t2
+load(panel_path("upc"))   # upc_month_t2
 um_all <- upc_month_t2 %>%
   mutate(brand = str_trim(brand)) %>%
   filter(brand != "UNKNOWN", units_sum > 0, mL_sum > 0) %>%
   group_by(month, brand, upc12) %>%                       # collapse across T2 type
-  summarise(mL_sum = sum(mL_sum), nic_mg_sum = sum(nic_mg_sum), .groups = "drop") %>%
-  mutate(upc_mgml = nic_mg_sum / mL_sum, year = year(month))
+  summarise(mL_sum = sum(mL_sum), nic_mg_sum = sum(nic_mg_sum),
+            nic_mgml = first(nic_mgml),
+            nominal_nicotine_pct = first(nominal_nicotine_pct), .groups = "drop") %>%
+  mutate(upc_mgml = nic_mgml, year = year(month))
 
 ## ---- distribution-breadth filter -------------------------------------------
 breadth_path <- file.path(SUPPORT_DIR, "upc_month_store_breadth.rds")
-stopifnot(file.exists(breadth_path))   # run 1_build_data/6 first
+stopifnot(file.exists(breadth_path))   # run 1_build_data/7 first
 breadth <- readRDS(breadth_path)
 
 um_b <- um_all %>% left_join(breadth %>% select(month, upc12, n_stores, store_share),
@@ -172,7 +174,7 @@ write_csv(combined, file.path(out_dir, "a_it_and_fringe_monthly.csv"))
 
 ## ---- diagnostic figures ------------------------------------------------------
 p <- plot_a_it_single(a_it, a_Ft, tracked_firms,
-  title = expression(a[it]*": UPC-unweighted average delivered nicotine, tracked firms vs. fringe"),
+  title = expression(a[it]*": UPC-unweighted average physical nicotine concentration, tracked firms vs. fringe"),
   subtitle = paste0("Distribution-breadth filtered (N_stores >= ", N_STORES_MIN, "). Bold/colored = that firm's incumbent years (annual mL share > 7%); ",
                     "thin grey = tracked but not an incumbent that year. Dashed grey = fringe (pooled)."))
 ggsave(file.path(out_dir, "a_it_and_fringe_trajectories.png"), p, width = 10, height = 6, dpi = 200, bg = "white")

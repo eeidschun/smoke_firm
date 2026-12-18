@@ -17,7 +17,7 @@ pad12 <- function(u) str_pad(as.character(u), 12, "left", "0")
 upc_ov <- MANUAL_UPC_OVERRIDES %>%
   mutate(upc12 = pad12(upc), ov_total = liq_cart_f * num_cartridges, ov_carts = num_cartridges,
          ov_nicyield = ifelse(!is.na(nic_mg_per_ml), ov_total * nic_mg_per_ml * YIELD_FACTOR, NA_real_),
-         ov_t2 = t2_type) %>% select(upc12, ov_total, ov_carts, ov_nicyield, ov_t2)
+         ov_t2 = t2_type, ov_label = nic_mg_per_ml) %>% select(upc12, ov_total, ov_carts, ov_nicyield, ov_t2, ov_label)
 impmap_path <- file.path(support_input_dir, "missing_mL_imputation_map.rds")
 impmap_raw <- if (file.exists(impmap_path)) readRDS(impmap_path) else list(map = tibble(upc=character(), mL_total_imputed=numeric(), nic_yield_tot_imputed=numeric(), t2_type_override=character()))
 impmap <- impmap_raw$map %>% mutate(upc12 = pad12(upc)) %>%
@@ -66,10 +66,10 @@ aggregate_file <- function(f) {
              brand == "NJOY" & grepl("ACE", descrU) ~ 1.9,
              fam == "vibe" ~ 1.9, TRUE ~ NA_real_),
            liq_cart_corr = coalesce(reviewed_ml, user_family_ml, cmlcart, fam_mlcart, liq_cart_f),
-           liq_total_new = ifelse((!is.na(reviewed_ml) | !is.na(user_family_ml) | !is.na(cmlcart) | !is.na(fam_mlcart)) & !is.na(num_cartridges_f),
-                                  liq_cart_corr*num_cartridges_f, liq_total_f),
-           label_clean = coalesce(clabel, fam_label, nic_mg_per_ml_f),
-           nic_new = coalesce(liq_total_new*label_clean*YIELD_FACTOR, ov_nicyield, original_nic * liq_total_new / original_total, nic_yield_tot_f),
+           liq_total_new = coalesce(ov_total, ifelse((!is.na(reviewed_ml) | !is.na(user_family_ml) | !is.na(cmlcart) | !is.na(fam_mlcart)) & !is.na(num_cartridges_f),
+                                  liq_cart_corr*num_cartridges_f, liq_total_f)),
+           label_clean = coalesce(ov_label, clabel, fam_label, nic_mg_per_ml_f),
+           nic_new = coalesce(ov_nicyield, liq_total_new*label_clean*YIELD_FACTOR, original_nic * liq_total_new / original_total, nic_yield_tot_f),
            nic_old = nic_yield_tot_f)
   ## corrected panel (uses liq_total_new, nic_new)
   panel_rows[[f]] <<- x %>% group_by(year_month, brand, type) %>%
@@ -98,8 +98,12 @@ bt_month_t2 <- bind_rows(panel_rows) %>% group_by(year_month, brand, type) %>%
          nic_mg_per_mL=nic_mg_sum/mL_sum, avg_mL_per_ecig=mL_sq_times_unit_sum/mL_sum,
          P_hom_cell=price_per_mL*avg_mL_per_ecig, N_hom_cell=nic_mg_per_mL*avg_mL_per_ecig) %>%
   group_by(month) %>% mutate(mL_share=mL_sum/sum(mL_sum)) %>% ungroup()
-save(bt_month_t2, file=file.path(support_input_dir,"bt_month_t2_niccorr_from_full.RData"))
-cat("\nwrote corrected panel: input/bt_month_t2_niccorr_from_full.RData\n")
+panel_output <- if (SPECS_VERSION == "fixed")
+  file.path(support_input_dir, "upc_master_fixed_specs", "raw_bt_month_t2.RData") else
+  file.path(support_input_dir, "bt_month_t2_niccorr_from_full.RData")
+dir.create(dirname(panel_output), recursive = TRUE, showWarnings = FALSE)
+save(bt_month_t2, file = panel_output)
+cat("\nwrote corrected panel:", panel_output, "\n")
 
 ## ---- impact: national N_hom old vs new ----
 diag <- bind_rows(diag_rows)

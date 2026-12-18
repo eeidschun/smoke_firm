@@ -21,7 +21,7 @@ suppressPackageStartupMessages({ library(tidyverse); library(lubridate) })
 source("smoke_firm_dir/code/fxns/1_paths.R")
 out_dir  <- file.path(PRELIM_DIR, "p_and_n_decomp_t2")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-load(file.path(SUPPORT_DIR, "bt_month_t2_niccorr_from_full.RData"))  # bt_month_t2
+load(panel_path("brand"))  # bt_month_t2
 
 ## ---- aggregate cells to any grouping and (re)build ratios ----
 agg <- function(df, groups) {
