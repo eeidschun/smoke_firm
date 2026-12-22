@@ -35,39 +35,15 @@ entries <- upc_month_t2 %>%
   mutate(nic_mg_per_mL = nicotine_mg / mL) %>%
   filter(mL > 0, is.finite(nic_mg_per_mL))
 
-plot_monthly_entries <- function(entry_data, title, caption) {
-  monthly <- entry_data %>%
+monthly_entry_mean <- function(entry_data) {
+  entry_data %>%
     group_by(month) %>%
     summarise(nic_mg_per_mL = mean(nic_mg_per_mL), .groups = "drop") %>%
     complete(month = seq(first_panel_month, last_panel_month, by = "month")[-1])
-
-  ggplot(monthly, aes(month, nic_mg_per_mL)) +
-    geom_line(color = "#2a788e", linewidth = 0.7, na.rm = TRUE) +
-    geom_point(color = "#2a788e", size = 1.5, na.rm = TRUE) +
-    labs(
-      title = title,
-      subtitle = "Monthly average at first tracked sale, with equal weight per UPC",
-      x = NULL, y = "Delivered nicotine (mg/mL)", caption = caption
-    ) +
-    theme_minimal(base_size = 12) +
-    theme(panel.grid.minor = element_blank(), plot.caption = element_text(hjust = 0))
 }
 
 panel_caption <- "The first month of the panel is omitted because UPCs already on sale cannot be identified."
-p <- plot_monthly_entries(entries, "Nicotine concentration of newly observed UPCs", panel_caption)
-ggsave(file.path(out_dir, "nic_mg_per_mL_new_upcs_by_month.png"), p,
-       width = 12, height = 6, dpi = 200, bg = "white")
-
 demand_entries <- filter(entries, demand_brand)
-p_demand <- plot_monthly_entries(
-  demand_entries, "Nicotine concentration of new UPCs from demand-roster brands",
-  paste(demand_brand_caption,
-        panel_caption, sep = "
-")
-)
-ggsave(file.path(out_dir, "nic_mg_per_mL_new_upcs_by_month_incumbents.png"), p_demand,
-       width = 12, height = 6, dpi = 200, bg = "white")
-
 
 monthly_percentiles <- function(entry_data) {
   entry_data %>%
@@ -110,26 +86,12 @@ plot_percentiles <- function(monthly, title, caption) {
           plot.caption = element_text(hjust = 0))
 }
 
-p_all_percentiles <- plot_percentiles(
-  all_percentiles, "Nicotine concentration of all new UPCs", panel_caption
-)
-p_demand_percentiles <- plot_percentiles(
-  demand_percentiles, "Nicotine concentration of new UPCs from demand-roster brands",
-  paste(demand_brand_caption, panel_caption, sep = "\n")
-)
-ggsave(file.path(out_dir, "nic_mg_per_mL_new_upcs_percentiles_by_month.png"),
-       p_all_percentiles, width = 12, height = 6, dpi = 200, bg = "white")
-ggsave(file.path(out_dir, "nic_mg_per_mL_new_upcs_percentiles_by_month_incumbents.png"),
-       p_demand_percentiles, width = 12, height = 6, dpi = 200, bg = "white")
-
-
-
 comparison_series <- function(all_upcs, roster_upcs) {
   bind_rows("All UPCs" = all_upcs, "Nine demand-roster brands" = roster_upcs, .id = "sample") %>%
     mutate(sample = factor(sample, levels = c("All UPCs", "Nine demand-roster brands")))
 }
 
-mean_comparison <- comparison_series(p$data, p_demand$data)
+mean_comparison <- comparison_series(monthly_entry_mean(entries), monthly_entry_mean(demand_entries))
 p_mean_comparison <- ggplot(mean_comparison, aes(month, nic_mg_per_mL, color = sample)) +
   geom_line(linewidth = 0.7, na.rm = TRUE) +
   geom_point(size = 1.3, na.rm = TRUE) +
