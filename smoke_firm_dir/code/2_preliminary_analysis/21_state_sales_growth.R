@@ -3,8 +3,35 @@ source("smoke_firm_dir/code/fxns/1_paths.R")
 out <- file.path(PRELIM_DIR,"state_sales_growth")
 dir.create(out,showWarnings=FALSE)
 # Cache from 16_state_price_tax_diagnostic.R. Known brands, >=3 stores nationally per UPC-month.
-d <- readRDS(file.path(PRELIM_DIR,"state_price_tax_diagnostic","state_upc_month.rds"))
-setDT(d)
+# Reuse the state cache only for UPC-months that reconcile to the current panel.
+load(panel_path("upc"))
+keys <- c("year_month","upc12")
+breadth <- as.data.table(readRDS(file.path(SUPPORT_DIR,"upc_month_store_breadth.rds")))
+u <- merge(as.data.table(upc_month_t2)[brand!="UNKNOWN",.(year_month,upc12,brand,revenue_real)],
+           breadth[n_stores>=3,..keys],by=keys)
+stopifnot(!anyDuplicated(u,by=keys))
+d <- as.data.table(readRDS(file.path(PRELIM_DIR,"state_price_tax_diagnostic","state_upc_month.rds")))[,
+  .(year_month,upc12,STATE,state_revenue)]
+missing <- u[!d,on=keys]
+if(nrow(missing)){
+  parts <- lapply(unique(substr(missing$year_month,1,4)),function(yr){
+    message("Recovering state revenue for ",yr)
+    path <- list.files(RAW_DIR,paste0("^full_.*7467_",yr,"[.]RData$"),full.names=TRUE)
+    stopifnot(length(path)==1)
+    e <- new.env()
+    load(path,e)
+    x <- e$rms_w_attr
+    setDT(x)
+    wanted <- missing[substr(year_month,1,4)==yr,as.numeric(upc12)]
+    x[prod_type=="ec" & units>0 & infl_mult>0 & as.numeric(upc) %in% wanted,
+      .(state_revenue=sum(units*price_d_prmult/infl_mult)),
+      by=.(year_month,upc12=sprintf("%012.0f",as.numeric(upc)),STATE=sprintf("%02d",as.integer(fips_state_code)))]
+  })
+  d <- rbind(d,rbindlist(parts)[missing, on=keys,nomatch=0,.(year_month,upc12,STATE,state_revenue)])
+}
+d <- merge(d,u,by=keys)
+check <- d[,.(error=sum(state_revenue)-first(revenue_real)),by=keys]
+stopifnot(nrow(check)==nrow(u),max(abs(check$error))<0.01)
 d <- d[STATE!="11"]
 totals <- d[,.(category=sum(state_revenue)),by=.(year_month,STATE)]
 stopifnot(all(totals$category>0))

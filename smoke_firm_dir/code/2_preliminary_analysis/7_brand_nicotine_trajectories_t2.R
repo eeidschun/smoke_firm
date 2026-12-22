@@ -22,15 +22,16 @@ upc_year <- upc_month_t2 %>%
 
 brand_year <- upc_year %>%
   group_by(year, brand) %>%
-  summarise(mL_sum = sum(mL_sum), nic_mg_sum = sum(nic_mg_sum),
+  # Keep the UPC weights and concentrations available until all means are computed.
+  summarise(nic_mgml_unweighted = mean(nic_mgml),
+            nic_mgml = weighted.mean(nic_mgml, mL_sum),
+            nominal_pct_mL_weighted = weighted.mean(nominal_nicotine_pct, mL_sum),
+            nominal_pct_unweighted = mean(nominal_nicotine_pct),
+            mL_sum = sum(mL_sum), nic_mg_sum = sum(nic_mg_sum),
             mL_sq = sum(mL_sq),
             nic_mg_per_mL = nic_mg_sum / mL_sum,
             avg_mL_per_ecig = mL_sq / mL_sum,
             N_hom = nic_mg_per_mL * avg_mL_per_ecig,
-            nic_mgml = sum(nic_mgml*mL_sum)/mL_sum,
-            nic_mgml_unweighted = mean(nic_mgml),
-            nominal_pct_mL_weighted = sum(nominal_nicotine_pct*mL_sum)/mL_sum,
-            nominal_pct_unweighted = mean(nominal_nicotine_pct),
             nic_mg_per_mL_unweighted = mean(upc_nic_mg_per_mL),
             avg_mL_per_ecig_unweighted = mean(upc_mL_per_ecig),
             N_hom_unweighted = mean(upc_N_hom),

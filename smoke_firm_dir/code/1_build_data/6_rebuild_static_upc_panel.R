@@ -92,11 +92,12 @@ stopifnot(all(chk$n_volume==1),all(chk$n_label==1),all(chk$n_physical==1),
           all(chk$n_nominal_pct==1),all(chk$n_delivered==1))
 
 bt_month_t2 <- upc_month_t2 %>% group_by(year_month,brand,type) %>%
-  summarise(across(c(units_sum,mL_sum,revenue_nom,revenue_real,nic_mg_sum,
+  summarise(nic_mgml=weighted.mean(nic_mgml,mL_sum),
+            nominal_nicotine_pct=weighted.mean(nominal_nicotine_pct,mL_sum),
+            across(c(units_sum,mL_sum,revenue_nom,revenue_real,nic_mg_sum,
                      mL_sq_times_unit_sum),sum),
-            nic_mgml=sum(nic_mgml*mL_sum)/sum(mL_sum),
-            nominal_nicotine_pct=sum(nominal_nicotine_pct*mL_sum)/sum(mL_sum),
             .groups='drop') %>%
+  relocate(nic_mgml, nominal_nicotine_pct, .after=mL_sq_times_unit_sum) %>%
   mutate(month=as.Date(paste0(year_month,'-01')),
          price_per_mL=revenue_real/mL_sum,nic_mg_per_mL=nic_mg_sum/mL_sum,
          avg_mL_per_ecig=mL_sq_times_unit_sum/mL_sum,

@@ -4,11 +4,12 @@ suppressPackageStartupMessages(library(tidyverse))
 
 source("smoke_firm_dir/code/fxns/1_paths.R")
 out_dir <- file.path(PRELIM_DIR, "p_and_n_decomp_t2")
-load(file.path(SUPPORT_DIR, "upc_month_niccorr_from_full.RData"))  # upc_month_t2
+load(panel_path("upc"))
 
 ## Use the union of brand identities in the nested-logit estimation panel.
 demand_brands <- sort(unique(readRDS(
-  file.path(SUPPORT_DIR, "demand_instrument_candidates.rds")
+  file.path(if (SPECS_VERSION == "fixed") file.path(SUPPORT_DIR, "upc_master_fixed_specs") else SUPPORT_DIR,
+            "demand_instrument_candidates.rds")
 )$brand))
 stopifnot(length(demand_brands) > 0, !anyNA(demand_brands))
 demand_brand_caption <- str_wrap(
