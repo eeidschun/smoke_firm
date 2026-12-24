@@ -1,14 +1,14 @@
 "type","brand","within","composition","interaction","total"
-"Closed pod","VUSE",0.895,7.934,3.773,12.601
-"Closed pod","JUUL",-1.163,-7.851,0.722,-8.293
-"Closed pod","MARKTEN",-1.31,-1.31,1.31,-1.31
+"Closed pod","VUSE",0.892,7.939,3.776,12.607
+"Closed pod","JUUL",-1.16,-7.815,0.718,-8.257
+"Closed pod","MARKTEN",-1.307,-1.307,1.307,-1.307
 "Closed pod","NJOY",-0.086,4.196,-2.933,1.177
-"Closed pod","BLU",-0.494,-0.959,0.419,-1.034
-"Closed pod","LOGIC",-0.095,-0.628,0.075,-0.648
-"Closed pod","21ST CENTURY SMOKE",0.127,-0.173,-0.126,-0.173
-"Closed pod","UNKNOWN",-0.037,-0.1,0.036,-0.1
-"Closed pod","MISTIC",-0.045,-0.045,0.045,-0.045
-"Closed pod","GREEN SMOKE",-0.034,-0.034,0.034,-0.034
+"Closed pod","BLU",-0.493,-0.956,0.418,-1.031
+"Closed pod","LOGIC",-0.095,-0.625,0.075,-0.646
+"Closed pod","21ST CENTURY SMOKE",0.126,-0.172,-0.126,-0.172
+"Closed pod","UNKNOWN",-0.036,-0.1,0.036,-0.1
+"Closed pod","MISTIC",-0.081,-0.081,0.081,-0.081
+"Closed pod","GREEN SMOKE",-0.033,-0.033,0.033,-0.033
 "Closed pod","LEAP",0,0,0.024,0.024
 "Closed pod","GLAS",0,0,0.015,0.015
 "Closed pod","V2 CIGS",-0.011,-0.011,0.011,-0.011
@@ -20,33 +20,32 @@
 "Closed pod","E SWISHER",0,0,0,0
 "Disposable","BREEZE",0,0,4.52,4.52
 "Disposable","HYPPE",0,0,4.132,4.132
-"Disposable","BLU",-0.877,-3.845,0.851,-3.871
-"Disposable","NJOY",-0.369,-2.733,0.263,-2.839
+"Disposable","BLU",-0.895,-3.923,0.869,-3.949
+"Disposable","NJOY",-0.377,-2.808,0.27,-2.914
 "Disposable","SHENZEN HQD TECHNOLOGY",0,0,1.436,1.436
 "Disposable","MADURO DISTRIBUTORS",0,0,1.154,1.154
-"Disposable","MISTIC",-1.126,-1.126,1.126,-1.126
 "Disposable","STAGBAR",0,0,0.826,0.826
-"Disposable","VUSE",-0.164,1.207,-0.351,0.692
+"Disposable","VUSE",-0.167,1.196,-0.348,0.681
 "Disposable","ESCO BARS",0,0,0.443,0.443
 "Disposable","ZEO",0,0,0.363,0.363
+"Disposable","MISTIC",-0.344,-0.344,0.344,-0.344
 "Disposable","JUICY BAR",0,0,0.34,0.34
 "Disposable","IGNITE",0,0,0.332,0.332
 "Disposable","AVATA",0,0,0.304,0.304
 "Disposable","PACHA",0,0,0.227,0.227
-"Disposable","COSMIC FOG",-0.21,-0.21,0.21,-0.21
-"Disposable","LOGIC",-0.021,-0.169,0.019,-0.171
+"Disposable","LOGIC",-0.022,-0.172,0.019,-0.175
 "Disposable","BIDI",0,0,0.166,0.166
 "Disposable","MNGO",0,0,0.147,0.147
-"Disposable","IMPERIAL",-0.144,-0.144,0.144,-0.144
+"Disposable","IMPERIAL",-0.147,-0.147,0.147,-0.147
 "Disposable","PALAX",0,0,0.132,0.132
 "Disposable","SAVAGE",0,0,0.1,0.1
 "Disposable","STICK",0,0,0.079,0.079
 "Disposable","IMIRACLE",0,0,0.064,0.064
-"Disposable","UNKNOWN",0.211,-0.1,-0.16,-0.049
+"Disposable","UNKNOWN",0.216,-0.102,-0.164,-0.051
 "Disposable","JUICY",0,0,0.022,0.022
 "Disposable","PUUR VAPOR",0,0,0.011,0.011
-"Disposable","POSH",0,0,0.01,0.01
 "Disposable","V2 CIGS",-0.002,-0.01,0.002,-0.01
+"Disposable","POSH",0,0,0.01,0.01
 "Disposable","LEAP",0,0,0.007,0.007
 "Disposable","FUME",0,0,0.007,0.007
 "Disposable","KRAVE",-0.006,-0.006,0.006,-0.006
@@ -64,15 +63,16 @@
 "Disposable","BUD VAPE",0,0,0,0
 "Disposable","VAPOR X",0,0,0,0
 "Disposable","FLAVORED MIST",0,0,0,0
-"Disposable","DUO XTRA",0,0,0,0
 "Disposable","AL CAPONE",0,0,0,0
+"Disposable","DUO XTRA",0,0,0,0
 "Disposable","EPIC",0,0,0,0
 "Disposable","E SWISHER",0,0,0,0
-"Open refill","MISTIC",-5.689,-4.484,3.27,-6.903
-"Open refill","VAPIN PLUS",0.045,5.385,0.442,5.873
-"Open refill","NJOY",2.69,-3.63,-2.593,-3.532
-"Open refill","LOGIC",-0.564,-0.564,0.564,-0.564
-"Open refill","NICOTEK",-0.014,0.36,-0.259,0.088
+"Open refill","MISTIC",-5.408,-4.105,2.993,-6.521
+"Open refill","VAPIN PLUS",0.043,5.412,0.445,5.9
+"Open refill","NJOY",2.559,-3.446,-2.461,-3.349
+"Open refill","COSMIC FOG",-1.4,-1.4,1.4,-1.4
+"Open refill","LOGIC",-0.537,-0.537,0.537,-0.537
+"Open refill","NICOTEK",-0.013,0.361,-0.259,0.089
 "Open refill","FINITI",0.004,0.036,0.041,0.082
 "Open refill","IMPERIAL",-0.002,-0.002,0.002,-0.002
 "Open refill","JUST JUICE",0,0,0,0

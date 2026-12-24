@@ -208,6 +208,21 @@ apply_nicotine_rules <- function(spec, raw_upc_month, review, upc_corrections = 
     status[ci] <- 'user_verified'
     source[ci] <- as.character(upc_corrections$source_note)
   }
+  # Preserve the 27 explicitly corrected Mistic values after line-based rules.
+  mistic_path <- file.path(FIRM_DIR,'raw','manual_upc_specs','mistic_2026_12_22_overrides.csv')
+  mistic <- readr::read_csv(mistic_path,
+    col_types=readr::cols(upc12=readr::col_character(),.default=readr::col_guess()),
+    show_col_types=FALSE)
+  mi <- match(mistic$upc12,spec$upc12)
+  stopifnot(nrow(mistic)==27L,!anyNA(mi),!anyDuplicated(mistic$upc12),
+            all(spec$type[mi]==mistic$type),
+            all(spec$total_ml_per_sale[mi]==mistic$total_ml_per_sale))
+  mg[mi] <- mistic$nic_mgml
+  pct[mi] <- mistic$nominal_nicotine_pct
+  pct_origin[mi] <- ifelse(is.na(pct[mi]),'not_reported','user_confirmed_mgml')
+  rule[mi] <- ifelse(mistic$exclude==1,'hardware_no_liquid','explicit_researched_mgml')
+  status[mi] <- ifelse(mistic$exclude==1,'hardware_not_applicable','user_verified')
+  source[mi] <- 'researcher-confirmed Mistic UPC correction'
   hardware <- spec$exclude==1
   mg[hardware] <- 0; pct[hardware] <- 0
   pct_origin[hardware] <- 'not_applicable'
@@ -231,8 +246,8 @@ apply_nicotine_rules <- function(spec, raw_upc_month, review, upc_corrections = 
             all(spec$nominal_nicotine_pct[hardware] == 0),
             all(is.finite(spec$nic_mgml[!hardware])),
             all(spec$nic_mgml[!hardware]>0),
-            all(spec$nominal_nicotine_pct[!hardware]>0),
-            all(spec$nominal_nicotine_pct[!hardware]<20),
+            all(spec$nominal_nicotine_pct[!hardware & !is.na(spec$nominal_nicotine_pct)]>0),
+            all(spec$nominal_nicotine_pct[!hardware & !is.na(spec$nominal_nicotine_pct)]<20),
             all(abs(spec$nicotine_content_mg_per_sale[!hardware] -
               spec$nic_mgml[!hardware]*spec$total_ml_per_sale[!hardware])<1e-8))
   spec

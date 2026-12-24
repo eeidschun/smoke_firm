@@ -24,6 +24,7 @@ source("smoke_firm_dir/code/fxns/1_paths.R")
 out_dir <- file.path(PRELIM_DIR, "p_and_n_decomp_t2")
 
 N_STORES_MIN <- 3
+fxn("5_supply_model_state_fxns.R")  # same annual >7% incumbent rule as analysis 12
 ## Dated annotations are context, not estimated causal effects. The 2019 JUUL
 ## marker is November's mint withdrawal; fruit flavors were withdrawn in October.
 ## FDA/CDC/JUUL sources are retained in the event CSV beside the figure.
@@ -90,17 +91,33 @@ natl <- um %>%
             avg_mL_per_ecig_unweighted = mean(upc_mL_per_ecig),
             N_hom_unweighted = mean(upc_N_hom),
             .groups = "drop")
+# Incumbents are selected by annual mL share among the same filtered UPCs.
+roster <- build_share_roster(um %>% mutate(year = year(month)))$roster
+incumbent_month <- um %>%
+  mutate(year = year(month)) %>%
+  semi_join(roster %>% select(year, brand), by = c("year", "brand")) %>%
+  group_by(month) %>%
+  summarise(nic_mg_per_mL_incumbent_sales_weighted = weighted.mean(nic_mgml, mL_sum),
+            nic_mg_per_mL_incumbent_equal_upc = mean(nic_mgml),
+            .groups = "drop")
+natl <- natl %>% left_join(incumbent_month, by = "month")
+stopifnot(!anyNA(natl$nic_mg_per_mL_incumbent_sales_weighted),
+          !anyNA(natl$nic_mg_per_mL_incumbent_equal_upc))
 write_csv(natl, file.path(out_dir, "national_monthly_nicotine.csv"))
 
 ## ---- figure --------------------------------------------------------------------
-series_colors <- c("Sales weighted" = "#c0392b", "Equal UPC weight" = "#2a788e")
-plot_national <- function(weighted, unweighted, events, title, y_label) {
+series_colors <- c("All brands: sales weighted" = "#c0392b",
+                   "All brands: equal UPC" = "#2a788e",
+                   "Incumbents: sales weighted" = "#7d3c98",
+                   "Incumbents: equal UPC" = "#d68910")
+plot_national <- function(weighted, unweighted, events, title, y_label,
+                          incumbent_weighted = NULL, incumbent_unweighted = NULL) {
+  measures <- c(weighted, unweighted, incumbent_weighted, incumbent_unweighted)
+  labels <- names(series_colors)[seq_along(measures)]
   lines <- natl %>%
-    select(month, all_of(c(weighted, unweighted))) %>%
-    pivot_longer(cols = all_of(c(weighted, unweighted)),
-                 names_to = "measure", values_to = "value") %>%
-    mutate(measure = factor(if_else(measure == weighted, "Sales weighted", "Equal UPC weight"),
-                            levels = names(series_colors)))
+    select(month, all_of(measures)) %>%
+    pivot_longer(cols = all_of(measures), names_to = "measure", values_to = "value") %>%
+    mutate(measure = factor(labels[match(measure, measures)], levels = labels))
   ggplot(lines, aes(month, value, color = measure)) +
     geom_vline(data = events, aes(xintercept = date),
                linetype = "dashed", color = "grey48", linewidth = 0.35) +
@@ -112,6 +129,7 @@ plot_national <- function(weighted, unweighted, events, title, y_label) {
     labs(title = title, x = NULL, y = y_label,
          caption = paste(
            "Equal UPC weight: simple mean across active UPCs in each month.",
+           "Incumbents: brands with >7% annual mL share among identified, breadth-filtered UPCs.",
            "Dashed events:  1 Sep 2018 FDA youth-vaping action   2 Nov 2018 FDA flavor-access plan",
            "3 Sep 2019 EVALI peak   4 Nov 2019 JUUL mint withdrawal (fruit in Oct)",
            "5 Feb 2020 flavored-cartridge enforcement   6 Sep 2020 premarket application deadline",
@@ -124,15 +142,19 @@ plot_national <- function(weighted, unweighted, events, title, y_label) {
                                       color = "grey35"),
           plot.margin = margin(12, 18, 12, 12))
 }
-events_above_series <- function(weighted, unweighted) {
-  series_range <- range(c(weighted, unweighted), na.rm = TRUE)
+events_above_series <- function(...) {
+  series_range <- range(c(...), na.rm = TRUE)
   figure_events %>%
     mutate(marker_y = series_range[2] + diff(series_range) *
              if_else(num %in% c(2L, 4L, 8L), 0.05, 0.10))
 }
 p <- plot_national("nic_mgml", "nic_mgml_unweighted",
-                   events_above_series(natl$nic_mgml, natl$nic_mgml_unweighted),
-                   "Nicotine Concentration (mg/mL)", "Nicotine Concentration (mg/mL)")
+                   events_above_series(natl$nic_mgml, natl$nic_mgml_unweighted,
+                                       natl$nic_mg_per_mL_incumbent_sales_weighted,
+                                       natl$nic_mg_per_mL_incumbent_equal_upc),
+                   "Nicotine Concentration (mg/mL)", "Nicotine Concentration (mg/mL)",
+                   "nic_mg_per_mL_incumbent_sales_weighted",
+                   "nic_mg_per_mL_incumbent_equal_upc")
 p_nhom <- plot_national("N_hom", "N_hom_unweighted",
                         events_above_series(natl$N_hom, natl$N_hom_unweighted),
                         expression("National "*N[hom]),

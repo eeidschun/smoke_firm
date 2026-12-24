@@ -1068,10 +1068,10 @@ upc12,brand,nicotine_product_line,nicotine_flavor,pre_conversion_nic_mgml,nomina
 085004221224,ESCO BARS,unclassified,unknown,25,2.5,reconstructed_from_prior_mgml,unknown,25,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085005452457,FUME,unclassified,unknown,12.5,1.25,reconstructed_from_prior_mgml,unknown,12.5,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085005452479,FUME,unclassified,unknown,12.5,1.25,reconstructed_from_prior_mgml,unknown,12.5,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085014900704,MISTIC,unclassified,unknown,21.6,2.16,reconstructed_from_prior_mgml,unknown,21.6,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085014900705,MISTIC,unclassified,unknown,21.6,2.16,reconstructed_from_prior_mgml,unknown,21.6,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085014900706,MISTIC,unclassified,unknown,21.6,2.16,reconstructed_from_prior_mgml,unknown,21.6,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085014900708,MISTIC,unclassified,unknown,21.6,2.16,reconstructed_from_prior_mgml,unknown,21.6,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+085014900704,MISTIC,unclassified,unknown,21.6,NA,not_reported,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085014900705,MISTIC,unclassified,unknown,21.6,NA,not_reported,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085014900706,MISTIC,unclassified,unknown,21.6,NA,not_reported,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085014900708,MISTIC,unclassified,unknown,21.6,NA,not_reported,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
 085018300538,VAPORIN,unclassified,unknown,18,1.8,reconstructed_from_prior_mgml,unknown,18,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085143800736,UNKNOWN,unclassified,unknown,36,3.6,reconstructed_from_prior_mgml,unknown,36,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085143800763,UNKNOWN,unclassified,unknown,50,5,reconstructed_from_prior_mgml,unknown,50,retain_prior_mgml,provisional_existing,NA,NA
@@ -1156,35 +1156,35 @@ upc12,brand,nicotine_product_line,nicotine_flavor,pre_conversion_nic_mgml,nomina
 085570400420,MISTIC,unclassified,unknown,2.4,0.24,reconstructed_from_prior_mgml,unknown,2.4,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085570400453,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400456,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
-085570400487,MISTIC,unclassified,unknown,2.88,0.288,reconstructed_from_prior_mgml,unknown,2.88,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400488,MISTIC,unclassified,unknown,2.88,0.288,reconstructed_from_prior_mgml,unknown,2.88,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400495,COSMIC FOG,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+085570400487,MISTIC,Hardware,unknown,2.88,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher-confirmed Mistic UPC correction,NA
+085570400488,MISTIC,Hardware,unknown,2.88,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher-confirmed Mistic UPC correction,NA
+085570400495,COSMIC FOG,unclassified,unknown,24,NA,not_reported,unknown,3,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
 085570400496,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400497,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400498,MISTIC,unclassified,unknown,18,1.8,reconstructed_from_prior_mgml,unknown,18,retain_prior_mgml,provisional_existing,NA,NA
 085570400499,MISTIC,unclassified,unknown,18,1.8,reconstructed_from_prior_mgml,unknown,18,retain_prior_mgml,provisional_existing,NA,NA
-085570400541,MISTIC,unclassified,unknown,2.16,0.21600000000000003,reconstructed_from_prior_mgml,unknown,2.16,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400542,MISTIC,unclassified,unknown,2.16,0.21600000000000003,reconstructed_from_prior_mgml,unknown,2.16,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400543,MISTIC,unclassified,unknown,2.16,0.21600000000000003,reconstructed_from_prior_mgml,unknown,2.16,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400544,MISTIC,unclassified,unknown,2.16,0.21600000000000003,reconstructed_from_prior_mgml,unknown,2.16,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400545,MISTIC,unclassified,unknown,2.16,0.21600000000000003,reconstructed_from_prior_mgml,unknown,2.16,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+085570400541,MISTIC,unclassified,unknown,2.16,0.4,user_confirmed_mgml,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400542,MISTIC,unclassified,unknown,2.16,0.4,user_confirmed_mgml,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400543,MISTIC,unclassified,unknown,2.16,0.4,user_confirmed_mgml,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400544,MISTIC,unclassified,unknown,2.16,0.4,user_confirmed_mgml,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400545,MISTIC,unclassified,unknown,2.16,0.4,user_confirmed_mgml,unknown,4,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
 085570400701,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085570400702,MISTIC,unclassified,unknown,4.8,0.48,reconstructed_from_prior_mgml,unknown,4.8,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085570400707,MISTIC,unclassified,unknown,18,1.8,reconstructed_from_prior_mgml,unknown,18,retain_prior_mgml,provisional_existing,NA,NA
 085570400708,MISTIC,unclassified,unknown,18,1.8,reconstructed_from_prior_mgml,unknown,18,retain_prior_mgml,provisional_existing,NA,NA
-085570400719,MISTIC,unclassified,unknown,10.8,1.08,reconstructed_from_prior_mgml,unknown,10.8,retain_prior_mgml,provisional_existing,NA,NA
-085570400720,MISTIC,unclassified,unknown,10.8,1.08,reconstructed_from_prior_mgml,unknown,10.8,retain_prior_mgml,provisional_existing,NA,NA
-085570400737,MISTIC,unclassified,unknown,10.8,1.08,reconstructed_from_prior_mgml,unknown,10.8,retain_prior_mgml,provisional_existing,NA,NA
-085570400743,COSMIC FOG,unclassified,unknown,4.32,0.43200000000000005,reconstructed_from_prior_mgml,unknown,4.32,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400744,COSMIC FOG,unclassified,unknown,4.32,0.43200000000000005,reconstructed_from_prior_mgml,unknown,4.32,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+085570400719,MISTIC,unclassified,unknown,10.8,1.8,user_confirmed_mgml,unknown,18,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400720,MISTIC,unclassified,unknown,10.8,1.8,user_confirmed_mgml,unknown,18,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400737,MISTIC,unclassified,unknown,10.8,1.8,user_confirmed_mgml,unknown,18,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400743,COSMIC FOG,unclassified,unknown,4.32,NA,not_reported,unknown,3,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400744,COSMIC FOG,unclassified,unknown,4.32,NA,not_reported,unknown,3,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
 085570400754,MISTIC,unclassified,unknown,4,0.4,reconstructed_from_prior_mgml,unknown,4,retain_prior_mgml,provisional_existing,NA,NA
 085570400757,MISTIC,unclassified,unknown,4,0.4,reconstructed_from_prior_mgml,unknown,4,retain_prior_mgml,provisional_existing,NA,NA
 085570400760,MISTIC,unclassified,unknown,4,0.4,reconstructed_from_prior_mgml,unknown,4,retain_prior_mgml,provisional_existing,NA,NA
 085570400761,MISTIC,unclassified,unknown,4,0.4,reconstructed_from_prior_mgml,unknown,4,retain_prior_mgml,provisional_existing,NA,NA
-085570400769,MISTIC,unclassified,unknown,5.76,0.576,reconstructed_from_prior_mgml,unknown,5.76,retain_prior_mgml,provisional_existing,NA,NA
-085570400772,MISTIC,unclassified,unknown,5.76,0.576,reconstructed_from_prior_mgml,unknown,5.76,retain_prior_mgml,provisional_existing,NA,NA
-085570400775,MISTIC,unclassified,unknown,5.76,0.576,reconstructed_from_prior_mgml,unknown,5.76,retain_prior_mgml,provisional_existing,NA,NA
-085570400778,MISTIC,unclassified,unknown,5.76,0.576,reconstructed_from_prior_mgml,unknown,5.76,retain_prior_mgml,provisional_existing,NA,NA
+085570400769,MISTIC,unclassified,unknown,5.76,1.2,user_confirmed_mgml,unknown,12,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400772,MISTIC,unclassified,unknown,5.76,1.2,user_confirmed_mgml,unknown,12,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400775,MISTIC,unclassified,unknown,5.76,1.2,user_confirmed_mgml,unknown,12,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400778,MISTIC,unclassified,unknown,5.76,1.2,user_confirmed_mgml,unknown,12,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
 085570400795,MISTIC,unclassified,unknown,4,0.4,reconstructed_from_prior_mgml,unknown,4,retain_prior_mgml,provisional_existing,NA,NA
 085570400798,MISTIC,unclassified,unknown,4,0.4,reconstructed_from_prior_mgml,unknown,4,retain_prior_mgml,provisional_existing,NA,NA
 085570400801,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
@@ -1192,19 +1192,19 @@ upc12,brand,nicotine_product_line,nicotine_flavor,pre_conversion_nic_mgml,nomina
 085570400803,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400804,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400805,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
-085570400806,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400807,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085570400812,MISTIC,unclassified,unknown,12,1.2,reconstructed_from_prior_mgml,unknown,12,retain_prior_mgml,provisional_existing,NA,NA
-085570400815,MISTIC,unclassified,unknown,2.88,0.288,reconstructed_from_prior_mgml,unknown,2.88,retain_prior_mgml,provisional_existing,NA,NA
+085570400806,MISTIC,Hardware,unknown,24,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher-confirmed Mistic UPC correction,NA
+085570400807,MISTIC,Hardware,unknown,24,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher-confirmed Mistic UPC correction,NA
+085570400812,MISTIC,unclassified,unknown,12,1.2,user_confirmed_mgml,unknown,12,explicit_researched_mgml,user_verified,researcher-confirmed Mistic UPC correction,NA
+085570400815,MISTIC,Hardware,unknown,2.88,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher-confirmed Mistic UPC correction,NA
 085570400827,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
-085570400838,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+085570400838,MISTIC,Hardware,unknown,24,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher-confirmed Mistic UPC correction,NA
 085570400840,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400841,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400846,MISTIC,unclassified,unknown,18,1.8,reconstructed_from_prior_mgml,unknown,18,retain_prior_mgml,provisional_existing,NA,NA
 085570400850,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400851,MISTIC,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
 085570400852,MISTIC,unclassified,unknown,18,1.8,reconstructed_from_prior_mgml,unknown,18,retain_prior_mgml,provisional_existing,NA,NA
-085570400861,MISTIC,unclassified,unknown,2.16,0.21600000000000003,reconstructed_from_prior_mgml,unknown,2.16,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+085570400861,MISTIC,Hardware,unknown,2.16,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher-confirmed Mistic UPC correction,NA
 085570400864,MISTIC,unclassified,unknown,4,0.4,reconstructed_from_prior_mgml,unknown,4,retain_prior_mgml,provisional_existing,NA,NA
 085607300313,JAK,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085749100816,UNKNOWN,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA

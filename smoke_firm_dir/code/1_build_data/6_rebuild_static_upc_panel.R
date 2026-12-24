@@ -38,6 +38,17 @@ for (field in c('brand','type','num_cartridges','total_ml_per_sale',
                 'volume_source','brand_source','review_note'))
   spec[[field]][idx] <- verified[[field]]
 spec$spec_source[idx] <- paste0('user_verified_',gsub('-', '_',as.character(verified$review_date)))
+# The reviewed Mistic corrections are portable across smoke_demand and smoke_firm.
+mistic <- read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs','mistic_2026_12_22_overrides.csv'),
+  col_types=cols(upc12=col_character(),.default=col_guess()),show_col_types=FALSE)
+mi <- match(mistic$upc12,spec$upc12)
+stopifnot(nrow(mistic)==27L,!anyNA(mi),!anyDuplicated(mistic$upc12),
+          all(spec$brand[mi]==mistic$brand),
+          all(mistic$total_ml_per_sale==mistic$num_cartridges*mistic$ml_per_cartridge))
+for (field in c('type','num_cartridges','total_ml_per_sale','ml_per_cartridge',
+                'exclude','nic_mgml','nominal_nicotine_pct')) spec[[field]][mi] <- mistic[[field]]
+spec$label_nicotine_mgml[mi] <- mistic$nic_mgml
+spec$spec_source[mi] <- 'user_verified_2026_12_22'
 fxn('6_nicotine_conversion_rules.R')
 upc_corrections <- read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs','nicotine_upc_corrections.csv'),
   col_types=cols(upc12=col_character(),.default=col_guess()),show_col_types=FALSE)
