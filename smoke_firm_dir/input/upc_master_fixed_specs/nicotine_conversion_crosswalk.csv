@@ -222,7 +222,7 @@ upc12,brand,nicotine_product_line,nicotine_flavor,pre_conversion_nic_mgml,nomina
 065875194381,UNKNOWN,unclassified,unknown,30.85714,3.0857140000000003,reconstructed_from_prior_mgml,unknown,30.85714,retain_prior_mgml,provisional_existing,NA,NA
 067171697693,HYPPE,unclassified,unknown,50,5,reconstructed_from_prior_mgml,unknown,50,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 067171698118,HYPPE,unclassified,unknown,50,5,reconstructed_from_prior_mgml,unknown,50,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-068146700322,BLU,unclassified,unknown,28.8,2.88,reconstructed_from_prior_mgml,unknown,28.8,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+068146700322,BLU,Out of scope,unknown,28.8,0,not_applicable,not_applicable,0,non_ecigarette_excluded,not_ecigarette,researcher-confirmed not an e-cigarette,NA
 068333249380,POP,unclassified,unknown,50,5,reconstructed_from_prior_mgml,unknown,50,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 068333249398,POP,unclassified,unknown,50,5,reconstructed_from_prior_mgml,unknown,50,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 068333249414,POP,unclassified,unknown,50,5,reconstructed_from_prior_mgml,unknown,50,retain_prior_mgml,disposable_conversion_provisional,NA,NA
@@ -1118,12 +1118,12 @@ upc12,brand,nicotine_product_line,nicotine_flavor,pre_conversion_nic_mgml,nomina
 085267507159,E S,unclassified,unknown,68,6.8,reconstructed_from_prior_mgml,unknown,68,retain_prior_mgml,provisional_existing,NA,NA
 085267507268,UNKNOWN,unclassified,unknown,14.4,1.44,reconstructed_from_prior_mgml,unknown,14.4,retain_prior_mgml,provisional_existing,NA,NA
 085267507270,UNKNOWN,unclassified,unknown,14.4,1.44,reconstructed_from_prior_mgml,unknown,14.4,retain_prior_mgml,provisional_existing,NA,NA
-085405500433,BLU,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,blu_line_basis_review,NA,NA
-085405500434,BLU,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,blu_line_basis_review,NA,NA
-085405500457,BLU,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,blu_line_basis_review,NA,NA
+085405500433,BLU,unclassified,unknown,16,1.6,provisional_recommended,unknown,16,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
+085405500434,BLU,unclassified,unknown,16,1.6,provisional_recommended,unknown,16,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
+085405500457,BLU,unclassified,unknown,16,1.6,provisional_recommended,unknown,16,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
 085410000328,BLU,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,blu_line_basis_review,NA,NA
-085410000331,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-085410000336,BLU,unclassified,unknown,4.32,0.43200000000000005,reconstructed_from_prior_mgml,unknown,4.32,retain_prior_mgml,blu_line_basis_review,NA,NA
+085410000331,BLU,unclassified,Vivid Vanilla,24,0,user_confirmed,not_applicable,0,user_exact_upc_zero_nicotine,user_verified,researcher-confirmed zero nicotine BLU UPCs,NA
+085410000336,BLU,unclassified,unknown,4.32,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 085410000348,QUIK E-CIG,unclassified,unknown,4.32,0.43200000000000005,reconstructed_from_prior_mgml,unknown,4.32,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085410000349,QUIK E-CIG,unclassified,unknown,4.32,0.43200000000000005,reconstructed_from_prior_mgml,unknown,4.32,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085410000352,QUIK E-CIG,unclassified,unknown,4.32,0.43200000000000005,reconstructed_from_prior_mgml,unknown,4.32,retain_prior_mgml,disposable_conversion_provisional,NA,NA
@@ -1208,7 +1208,7 @@ upc12,brand,nicotine_product_line,nicotine_flavor,pre_conversion_nic_mgml,nomina
 085570400864,MISTIC,unclassified,unknown,4,0.4,reconstructed_from_prior_mgml,unknown,4,retain_prior_mgml,provisional_existing,NA,NA
 085607300313,JAK,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 085749100816,UNKNOWN,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,provisional_existing,NA,NA
-085809900349,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+085809900349,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 085809900350,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
 085962600200,FINITI,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,provisional_existing,NA,NA
 085962600201,FINITI,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,provisional_existing,NA,NA
@@ -1230,80 +1230,80 @@ upc12,brand,nicotine_product_line,nicotine_flavor,pre_conversion_nic_mgml,nomina
 085962600273,FINITI,unclassified,unknown,8,0.8,reconstructed_from_prior_mgml,unknown,8,retain_prior_mgml,provisional_existing,NA,NA
 085962600276,FINITI,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,provisional_existing,NA,NA
 085962600290,FINITI,unclassified,unknown,45.71429,4.571429,reconstructed_from_prior_mgml,unknown,45.71429,retain_prior_mgml,provisional_existing,NA,NA
-085965400200,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085965400201,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-085965400204,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+085965400200,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+085965400201,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+085965400204,BLU,Hardware,unknown,24,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher BLU UPC identification and strength review,NA
 085965400206,BLU,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,blu_line_basis_review,NA,NA
 085965400207,BLU,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,blu_line_basis_review,NA,NA
-085965400208,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
+085965400208,BLU,unclassified,unknown,24,1.6,user_confirmed,unknown,16,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 085965400209,BLU,unclassified,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,blu_line_basis_review,NA,NA
 085965400212,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-085965400214,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-085965400217,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-085965400220,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
+085965400214,BLU,unclassified,Magnificent Menthol,24,0,user_confirmed,not_applicable,0,user_exact_upc_zero_nicotine,user_verified,researcher-confirmed zero nicotine BLU UPCs,NA
+085965400217,BLU,unclassified,Classic Tobacco,24,0,user_confirmed,not_applicable,0,user_exact_upc_zero_nicotine,user_verified,researcher-confirmed zero nicotine BLU UPCs,NA
+085965400220,BLU,unclassified,Java Jolt,24,0,user_confirmed,not_applicable,0,user_exact_upc_zero_nicotine,user_verified,researcher-confirmed zero nicotine BLU UPCs,NA
 085965400222,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-085965400223,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-085965400254,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
+085965400223,BLU,unclassified,Cherry Crush,24,0,user_confirmed,not_applicable,0,user_exact_upc_zero_nicotine,user_verified,researcher-confirmed zero nicotine BLU UPCs,NA
+085965400254,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 085965400255,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
 085965400294,BLU,unclassified,unknown,15,1.5,reconstructed_from_prior_mgml,unknown,15,retain_prior_mgml,blu_line_basis_review,NA,NA
 087674200074,UNKNOWN,unclassified,unknown,50,5,reconstructed_from_prior_mgml,unknown,50,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-088796900488,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900490,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900493,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900496,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900501,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-088796900507,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900510,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900511,BLU,unclassified,unknown,28.8,2.88,reconstructed_from_prior_mgml,unknown,28.8,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900513,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
+088796900488,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900490,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900493,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900496,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900501,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900507,BLU,unclassified,unknown,24,2.4,provisional_recommended,unknown,24,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
+088796900510,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900511,BLU,unclassified,unknown,28.8,2,provisional_recommended,unknown,20,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
+088796900513,BLU,unclassified,unknown,24,2.4,provisional_recommended,unknown,24,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
 088796900527,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 088796900529,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-088796900560,BLU,unclassified,unknown,25,2.5,research_workbook,unknown,25,retain_prior_mgml,disposable_conversion_provisional,NA,NA
+088796900560,BLU,unclassified,unknown,25,2.4,provisional_recommended,unknown,24,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
 088796900577,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
 088796900578,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
 088796900580,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
 088796900722,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
 088796900723,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,disposable_conversion_provisional,NA,NA
-088796900752,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900870,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900873,BLU,unclassified,unknown,12.81375,1.2813750000000002,reconstructed_from_prior_mgml,unknown,12.81375,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900874,BLU,unclassified,unknown,12.81375,1.2813750000000002,reconstructed_from_prior_mgml,unknown,12.81375,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900877,BLU,unclassified,unknown,12.81375,1.2813750000000002,reconstructed_from_prior_mgml,unknown,12.81375,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900884,BLU,myblu,unknown,24,2.4,reconstructed_from_prior_mgml,w/v,24,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
+088796900752,BLU,unclassified,unknown,24,2.4,provisional_recommended,unknown,24,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
+088796900870,BLU,unclassified,unknown,24,2.4,provisional_recommended,unknown,24,retain_prior_mgml,provisional_existing,researcher BLU UPC identification and strength review,NA
+088796900873,BLU,unclassified,unknown,12.81375,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900874,BLU,unclassified,unknown,12.81375,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900877,BLU,unclassified,unknown,12.81375,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900884,BLU,myblu,unknown,24,2.4,user_confirmed,w/v,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 088796900890,BLU,myblu,unknown,24,2.4,reconstructed_from_prior_mgml,w/v,24,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
 088796900902,BLU,myblu Intense,unknown,24,2.4,reconstructed_from_prior_mgml,w/v,24,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
 088796900906,BLU,myblu Intense,unknown,24,2.4,reconstructed_from_prior_mgml,w/v,24,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
 088796900912,BLU,myblu,unknown,24,2.4,reconstructed_from_prior_mgml,w/v,24,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796900918,BLU,myblu,unknown,9.6,0.96,reconstructed_from_prior_mgml,unknown,9.6,retain_prior_mgml,provisional_existing,NA,NA
-088796900986,BLU,myblu,unknown,9.6,0.96,reconstructed_from_prior_mgml,unknown,9.6,retain_prior_mgml,provisional_existing,NA,NA
-088796900988,BLU,unclassified,unknown,9.6,0.96,reconstructed_from_prior_mgml,unknown,9.6,retain_prior_mgml,blu_line_basis_review,NA,NA
+088796900918,BLU,myblu,unknown,9.6,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900986,BLU,myblu,unknown,9.6,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900988,BLU,unclassified,unknown,9.6,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 088796900990,BLU,myblu Intense,unknown,25,2.5,reconstructed_from_prior_mgml,w/v,25,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796900992,BLU,unclassified,unknown,9.6,0.96,reconstructed_from_prior_mgml,unknown,9.6,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796900994,BLU,myblu Intense,unknown,25,2.5,reconstructed_from_prior_mgml,w/v,25,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796900996,BLU,myblu Intense,unknown,40,4,reconstructed_from_prior_mgml,w/v,40,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
+088796900992,BLU,unclassified,unknown,9.6,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900994,BLU,myblu Intense,unknown,25,2.5,user_confirmed,w/v,25,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796900996,BLU,myblu Intense,unknown,40,4,user_confirmed,w/v,40,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 088796900998,BLU,myblu,unknown,40,4,reconstructed_from_prior_mgml,w/v,40,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
 088796901000,BLU,myblu,unknown,40,4,reconstructed_from_prior_mgml,w/v,40,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796901002,BLU,myblu,unknown,9.6,0.96,reconstructed_from_prior_mgml,unknown,9.6,retain_prior_mgml,provisional_existing,NA,NA
-088796901004,BLU,myblu Intense,unknown,9.6,0.96,reconstructed_from_prior_mgml,unknown,9.6,retain_prior_mgml,provisional_existing,NA,NA
-088796901034,BLU,myblu,unknown,24,2.4,reconstructed_from_prior_mgml,w/v,24,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
+088796901002,BLU,myblu,unknown,9.6,2.5,user_confirmed,unknown,25,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901004,BLU,myblu Intense,unknown,9.6,2.5,user_confirmed,unknown,25,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901034,BLU,myblu,unknown,24,2.4,user_confirmed,w/v,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 088796901040,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796901056,BLU,myblu Intense,unknown,16,1.6,reconstructed_from_prior_mgml,unknown,16,retain_prior_mgml,provisional_existing,NA,NA
+088796901056,BLU,myblu Intense,unknown,16,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
 088796901070,BLU,myblu Intense,unknown,36,3.6,reconstructed_from_prior_mgml,w/v,36,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796901078,BLU,myblu Intense,unknown,36,3.6,reconstructed_from_prior_mgml,w/v,36,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796901080,BLU,myblu Intense,unknown,25,2.5,reconstructed_from_prior_mgml,w/v,25,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796901082,BLU,myblu,unknown,12.77658,1.277658,reconstructed_from_prior_mgml,unknown,12.77658,retain_prior_mgml,provisional_existing,NA,NA
-088796901084,BLU,unclassified,unknown,12.77658,1.277658,reconstructed_from_prior_mgml,unknown,12.77658,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796901108,BLU,Hardware,unknown,0,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,NA,NA
+088796901078,BLU,myblu Intense,unknown,36,3.6,user_confirmed,w/v,36,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901080,BLU,myblu Intense,unknown,25,2.4,user_confirmed,w/v,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901082,BLU,myblu,unknown,12.77658,3.6,user_confirmed,unknown,36,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901084,BLU,unclassified,unknown,12.77658,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901108,BLU,Hardware,unknown,0,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher BLU UPC identification and strength review,NA
 088796901110,BLU,myblu Intense,unknown,36,3.6,reconstructed_from_prior_mgml,w/v,36,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
 088796901111,BLU,myblu Intense,unknown,36,3.6,reconstructed_from_prior_mgml,w/v,36,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796901124,BLU,myblu Intense,unknown,36,3.6,reconstructed_from_prior_mgml,w/v,36,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796901129,BLU,myblu,unknown,40,4,reconstructed_from_prior_mgml,w/v,40,myblu_documented_10x,verified_ten_x_product_line,https://pmc.ncbi.nlm.nih.gov/articles/PMC8964552/,NA
-088796901130,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796901132,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796901134,BLU,unclassified,unknown,24,2.4,reconstructed_from_prior_mgml,unknown,24,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796901135,BLU,unclassified,unknown,25.6,2.56,reconstructed_from_prior_mgml,unknown,25.6,retain_prior_mgml,blu_line_basis_review,NA,NA
-088796901136,BLU,Hardware,unknown,0,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,NA,NA
-088796901157,BLU,Hardware,unknown,0,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,NA,NA
+088796901124,BLU,myblu Intense,unknown,36,3.6,user_confirmed,w/v,36,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901129,BLU,myblu,unknown,40,4,user_confirmed,w/v,40,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901130,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901132,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901134,BLU,unclassified,unknown,24,2.4,user_confirmed,unknown,24,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901135,BLU,unclassified,unknown,25.6,3.6,user_confirmed,unknown,36,explicit_researched_mgml,user_verified,researcher BLU UPC identification and strength review,NA
+088796901136,BLU,Hardware,unknown,0,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher BLU UPC identification and strength review,NA
+088796901157,BLU,Hardware,unknown,0,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,researcher BLU UPC identification and strength review,NA
 088886130099,LEAP,Hardware,unknown,0,0,not_applicable,not_applicable,0,hardware_no_liquid,hardware_not_applicable,NA,NA
 088886130100,LEAP,unclassified,unknown,48,4.8,reconstructed_from_prior_mgml,unknown,48,retain_prior_mgml,provisional_existing,NA,NA
 088886130102,LEAP,unclassified,unknown,48,4.8,reconstructed_from_prior_mgml,unknown,48,retain_prior_mgml,provisional_existing,NA,NA

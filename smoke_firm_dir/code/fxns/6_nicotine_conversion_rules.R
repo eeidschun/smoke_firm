@@ -223,11 +223,50 @@ apply_nicotine_rules <- function(spec, raw_upc_month, review, upc_corrections = 
   rule[mi] <- ifelse(mistic$exclude==1,'hardware_no_liquid','explicit_researched_mgml')
   status[mi] <- ifelse(mistic$exclude==1,'hardware_not_applicable','user_verified')
   source[mi] <- 'researcher-confirmed Mistic UPC correction'
+  # Exact UPC corrections for nicotine-free BLU liquid refills.
+  blu_path <- file.path(FIRM_DIR,'raw','manual_upc_specs','blu_zero_nicotine_overrides.csv')
+  blu_zero <- readr::read_csv(blu_path,
+    col_types=readr::cols(upc12=readr::col_character(),.default=readr::col_guess()),
+    show_col_types=FALSE)
+  bi <- match(blu_zero$upc12,spec$upc12)
+  stopifnot(nrow(blu_zero)==5L,!anyNA(bi),!anyDuplicated(blu_zero$upc12),
+            all(spec$exclude[bi]==0),all(spec$total_ml_per_sale[bi]>0),
+            all(spec$type[bi]==blu_zero$type))
+  mg[bi] <- 0; pct[bi] <- 0
+  pct_origin[bi] <- 'user_confirmed'
+  basis[bi] <- 'not_applicable'
+  flavor[bi] <- blu_zero$flavor
+  rule[bi] <- 'user_exact_upc_zero_nicotine'
+  status[bi] <- 'user_verified'
+  source[bi] <- 'researcher-confirmed zero nicotine BLU UPCs'
+  # Reviewed BLU product identifications; leave the unknown starter-kit strength unresolved.
+  blu_review <- readr::read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs',
+    'blu_product_identification_overrides.csv'),
+    col_types=readr::cols(upc12=readr::col_character(),.default=readr::col_guess()),
+    show_col_types=FALSE)
+  known_blu <- !is.na(blu_review$nic_mgml)
+  bri <- match(blu_review$upc12[known_blu],spec$upc12)
+  stopifnot(nrow(blu_review)==49L,sum(known_blu)==49L,!anyNA(bri),
+            all(spec$type[bri]==blu_review$type[known_blu]))
+  mg[bri] <- blu_review$nic_mgml[known_blu]
+  pct[bri] <- blu_review$nominal_nicotine_pct[known_blu]
+  pct_origin[bri] <- ifelse(blu_review$strength_status[known_blu]=='user_confirmed',
+                           'user_confirmed','provisional_recommended')
+  rule[bri] <- ifelse(blu_review$strength_status[known_blu]=='user_confirmed',
+                      'explicit_researched_mgml','retain_prior_mgml')
+  status[bri] <- ifelse(blu_review$strength_status[known_blu]=='user_confirmed',
+                        'user_verified','provisional_existing')
+  source[bri] <- 'researcher BLU UPC identification and strength review'
   hardware <- spec$exclude==1
   mg[hardware] <- 0; pct[hardware] <- 0
   pct_origin[hardware] <- 'not_applicable'
   basis[hardware] <- 'not_applicable';status[hardware] <- 'hardware_not_applicable'
   rule[hardware] <- 'hardware_no_liquid';line[hardware] <- 'Hardware'
+  non_ecig <- spec$exclude==1 & spec$type=='Out of scope'
+  rule[non_ecig] <- 'non_ecigarette_excluded'
+  status[non_ecig] <- 'not_ecigarette'
+  line[non_ecig] <- 'Out of scope'
+  source[non_ecig] <- 'researcher-confirmed not an e-cigarette'
   spec$nominal_nicotine_pct <- as.numeric(pct)
   spec$nominal_pct_origin <- pct_origin
   spec$nicotine_basis <- basis
@@ -245,8 +284,9 @@ apply_nicotine_rules <- function(spec, raw_upc_month, review, upc_corrections = 
             all(spec$nic_mgml[hardware] == 0),
             all(spec$nominal_nicotine_pct[hardware] == 0),
             all(is.finite(spec$nic_mgml[!hardware])),
-            all(spec$nic_mgml[!hardware]>0),
-            all(spec$nominal_nicotine_pct[!hardware & !is.na(spec$nominal_nicotine_pct)]>0),
+            all(spec$nic_mgml[!hardware]>=0),
+            all(spec$nic_mgml[!hardware & !(spec$upc12 %in% blu_zero$upc12)]>0),
+            all(spec$nominal_nicotine_pct[!hardware & !is.na(spec$nominal_nicotine_pct)]>=0),
             all(spec$nominal_nicotine_pct[!hardware & !is.na(spec$nominal_nicotine_pct)]<20),
             all(abs(spec$nicotine_content_mg_per_sale[!hardware] -
               spec$nic_mgml[!hardware]*spec$total_ml_per_sale[!hardware])<1e-8))

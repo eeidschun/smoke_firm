@@ -49,6 +49,59 @@ for (field in c('type','num_cartridges','total_ml_per_sale','ml_per_cartridge',
                 'exclude','nic_mgml','nominal_nicotine_pct')) spec[[field]][mi] <- mistic[[field]]
 spec$label_nicotine_mgml[mi] <- mistic$nic_mgml
 spec$spec_source[mi] <- 'user_verified_2026_12_22'
+blu_zero <- read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs','blu_zero_nicotine_overrides.csv'),
+  col_types=cols(upc12=col_character(),.default=col_guess()),show_col_types=FALSE)
+bi <- match(blu_zero$upc12,spec$upc12)
+stopifnot(nrow(blu_zero)==5L,!anyNA(bi),!anyDuplicated(blu_zero$upc12),
+          all(spec$brand[bi]=='BLU'),all(spec$exclude[bi]==0),
+          all(spec$total_ml_per_sale[bi]>0),all(blu_zero$nic_mgml==0),
+          all(blu_zero$nominal_nicotine_pct==0))
+spec$label_nicotine_mgml[bi] <- 0
+spec$nic_mgml[bi] <- 0
+spec$nominal_nicotine_pct[bi] <- 0
+spec$spec_source[bi] <- 'user_verified_2026_12_24'
+blu_review <- read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs','blu_product_identification_overrides.csv'),
+  col_types=cols(upc12=col_character(),.default=col_guess()),show_col_types=FALSE)
+bri <- match(blu_review$upc12,spec$upc12)
+known_blu <- !is.na(blu_review$nic_mgml)
+stopifnot(nrow(blu_review)==49L,!anyNA(bri),!anyDuplicated(blu_review$upc12),
+          all(spec$brand[bri]=='BLU'),sum(known_blu)==49L,
+          all(spec$exclude[bri[blu_review$type!='Hardware']]==0),
+          all(spec$total_ml_per_sale[bri[blu_review$type!='Hardware']]>0))
+k <- bri[known_blu]
+spec$type[k] <- blu_review$type[known_blu]
+volume_review <- !is.na(blu_review$total_ml_per_sale)
+stopifnot(sum(volume_review)==5L,
+          all(blu_review$total_ml_per_sale[volume_review]==
+              blu_review$num_cartridges[volume_review]*blu_review$ml_per_cartridge[volume_review]))
+spec$num_cartridges[bri[volume_review]] <- blu_review$num_cartridges[volume_review]
+spec$total_ml_per_sale[bri[volume_review]] <- blu_review$total_ml_per_sale[volume_review]
+spec$ml_per_cartridge[bri[volume_review]] <- blu_review$ml_per_cartridge[volume_review]
+hardware_review <- bri[blu_review$type=='Hardware']
+stopifnot(length(hardware_review)==4L)
+spec$num_cartridges[hardware_review] <- 0
+spec$total_ml_per_sale[hardware_review] <- 0
+spec$ml_per_cartridge[hardware_review] <- 0
+spec$exclude[hardware_review] <- 1
+spec$label_nicotine_mgml[k] <- blu_review$nic_mgml[known_blu]
+spec$nic_mgml[k] <- blu_review$nic_mgml[known_blu]
+spec$nominal_nicotine_pct[k] <- blu_review$nominal_nicotine_pct[known_blu]
+spec$spec_source[k] <- 'user_reviewed_2026_12_24'
+spec$review_note[bri] <- paste(blu_review$product_identification,blu_review$strength_status,sep='; ')
+non_ecig <- read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs','non_ecig_upc_exclusions.csv'),
+  col_types=cols(upc12=col_character(),.default=col_guess()),show_col_types=FALSE)
+nei <- match(non_ecig$upc12,spec$upc12)
+stopifnot(nrow(non_ecig)==1L,!anyNA(nei),all(spec$brand[nei]==non_ecig$prior_brand))
+spec$type[nei] <- 'Out of scope'
+spec$num_cartridges[nei] <- 0
+spec$total_ml_per_sale[nei] <- 0
+spec$ml_per_cartridge[nei] <- 0
+spec$label_nicotine_mgml[nei] <- 0
+spec$nic_mgml[nei] <- 0
+spec$nominal_nicotine_pct[nei] <- 0
+spec$exclude[nei] <- 1
+spec$spec_source[nei] <- 'user_verified_2026_12_24'
+spec$review_note[nei] <- non_ecig$reason
 fxn('6_nicotine_conversion_rules.R')
 upc_corrections <- read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs','nicotine_upc_corrections.csv'),
   col_types=cols(upc12=col_character(),.default=col_guess()),show_col_types=FALSE)
@@ -66,7 +119,8 @@ stopifnot(!anyDuplicated(spec$upc12),setequal(setdiff(unique(old$upc12),spec$upc
           spec$upc12[spec$exclude==0]),
           all(spec$exclude %in% c(0,1)),
           all(spec$total_ml_per_sale[spec$exclude==0]>0),
-          all(spec$nic_mgml[spec$exclude==0]>0))
+          all(spec$nic_mgml[spec$exclude==0]>=0),
+          all(spec$nic_mgml[spec$exclude==0 & !(spec$upc12 %in% blu_zero$upc12)]>0))
 # One record per UPC, including zero-liquid hardware, is the fixed product master.
 upc_master_fixed_specs <- spec %>% arrange(upc12)
 output_dir <- file.path(SUPPORT_DIR,'upc_master_fixed_specs')
@@ -128,7 +182,7 @@ cart_dir <- file.path(PRELIM_DIR,'p_and_n_decomp_t2')
 dir.create(cart_dir,recursive=TRUE,showWarnings=FALSE)
 write_csv(cart_counts,file.path(cart_dir,'cart_counts_by_type_month.csv'))
 cat('UPC-month rows:',nrow(upc_month_t2),'UPCs:',n_distinct(upc_month_t2$upc12),'\n')
-cat('Hardware UPCs in specification map:',sum(spec$exclude==1),
+cat('Excluded UPCs in specification map:',sum(spec$exclude==1),
     '; real sales removed from this input panel:',excluded_sales$revenue_real,'\n')
 cat('Brand-month rows:',nrow(bt_month_t2),'\n')
 cat('All included UPCs have one volume, label, and delivered concentration.\n')
