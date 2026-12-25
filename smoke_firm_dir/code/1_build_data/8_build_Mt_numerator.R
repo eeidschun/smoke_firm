@@ -37,7 +37,10 @@ suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2
 
 source("smoke_firm_dir/code/fxns/1_paths.R")
 
-NCP_CPS_PATH <- "input/NCP/cps_2013-2023.RData"   # demand-side file; edit to your local path
+NCP_CPS_PATH <- Sys.getenv("NCP_CPS_PATH", if (SPECS_VERSION == "fixed")
+  file.path(dirname(dirname(FIRM_DIR)), "smoke_demand", "input",
+            "NCP_corrected_upc_master", "cps_2013-2023.RData") else
+  "input/NCP/cps_2013-2023.RData")
 if (!file.exists(NCP_CPS_PATH))
   stop("8_build_Mt_numerator.R: demand-side file not found at ", NCP_CPS_PATH,
        " -- set NCP_CPS_PATH.", call. = FALSE)
@@ -57,8 +60,12 @@ M_t_long = M_t %>% pivot_longer(cols = c(simple_avg_mL, hh_wt_avg_mL))
 M_t_long <- M_t_long %>%
   mutate(date = as.Date(paste0(year_month, "-01")))
 
-ggplot(M_t_long, aes(x = date, y = value, color = name)) +
-  geom_line() +
-  scale_x_date(date_breaks = "1 year", date_labels = "%Y")
+if (interactive()) {
+  print(ggplot(M_t_long, aes(x = date, y = value, color = name)) +
+          geom_line() +
+          scale_x_date(date_breaks = "1 year", date_labels = "%Y"))
+}
 
-save(M_t_long, file = file.path(SUPPORT_DIR, "avg_mL_by_hh_in_ncp.RData"))
+dir.create(dirname(NCP_NUMERATOR_PATH), recursive = TRUE, showWarnings = FALSE)
+save(M_t_long, file = NCP_NUMERATOR_PATH)
+cat("Wrote NCP market-size numerator:", NCP_NUMERATOR_PATH, "\n")

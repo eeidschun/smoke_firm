@@ -29,7 +29,7 @@ local({
   demand <- file.path("3_demand_estimation", c("1_estimate_nested_logit.R", "2_report_demand_results.R", "3_estimate_firm_fe.R", "4_ols_diagnostic.R", "6_product_size_comparison.R", "7_market_size_comparison.R", "5_specification_comparison.R"))
   if (SPECS_VERSION == "fixed") {
     if (!stage %in% c("all", "preliminary", "build")) stop("Fixed-spec mode supports --stage=all, --stage=build, or --stage=preliminary.")
-    build <- c("3_build_t2_panel_niccorr.R", "5_build_upc_month_niccorr.R",
+    build <- c("5a_collapse_fixed_upc_month_sales.R",
                "6_rebuild_static_upc_panel.R", "9_build_firm_month_demand_panel.R",
                "10_build_geographic_instruments.R", "11_build_product_size.R")
   } else if (mode == "cached") build <- tail(build, 2L)
@@ -64,10 +64,11 @@ local({
     "2_impute_missing_mL.R" = character(),
     "3_build_t2_panel_niccorr.R" = c("missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
     "4_build_cart_counts_t2.R" = c("missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
-    "5_build_upc_month_niccorr.R" = c(if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/raw_bt_month_t2.RData" else panel, "missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
-    "6_rebuild_static_upc_panel.R" = c(if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/raw_upc_month_t2.RData" else upc, "upc_master_fixed_specs/static_upc_specifications_1483.csv"),
+    "5_build_upc_month_niccorr.R" = c(panel, "missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
+    "5a_collapse_fixed_upc_month_sales.R" = character(),
+    "6_rebuild_static_upc_panel.R" = c(if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/2_upc_monthly/upc_month_t2_pre_specs.RData" else upc),
     "7_build_upc_month_store_breadth.R" = character(),
-    "9_build_firm_month_demand_panel.R" = c(upc, breadth, "avg_mL_by_hh_in_ncp.RData"),
+    "9_build_firm_month_demand_panel.R" = c(upc, breadth, if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/avg_mL_by_hh_in_ncp.RData" else "avg_mL_by_hh_in_ncp.RData"),
     "10_build_geographic_instruments.R" = c(upc, breadth, demand_panel),
     "1_decompose_t2.R" = panel, "2_hhi_concentration_t2.R" = panel,
     "3_tracked_volume_t2.R" = panel, "4_disposable_share_vs_cdc_t2.R" = panel,
@@ -98,7 +99,7 @@ local({
       "census_pop/sc-est2020int-alldata6.csv", "census_pop/sc-est2023-alldata6.csv")))
   }
   if (rebuilding) {
-    require_files(file.path(SUPPORT_DIR, c("avg_mL_by_hh_in_ncp.RData", "label_maps.RData", "manual_nic_corrections.csv")))
+    require_files(c(NCP_NUMERATOR_PATH, file.path(SUPPORT_DIR, c("label_maps.RData", "manual_nic_corrections.csv"))))
     backup <- tempfile("backup_master_", tmpdir = SUPPORT_DIR)
     dir.create(backup)
     files <- list.files(SUPPORT_DIR, pattern = "\\.(RData|rds|csv)$", full.names = TRUE)

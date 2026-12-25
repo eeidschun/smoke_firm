@@ -5,7 +5,7 @@
 ## This script sets mydir = /projectnb/econdept/eidschun/pr/smoke_demand
 ## and setwd(mydir). Supply the following files relative to that directory:
 ##
-## 1. input/RMS/1_initial/<annual filename containing 7467 and ending .RData>
+## 1. input/RMS_corrected_upc_master/1_initial/<annual 7467 file>.RData
 ##    One upstream, attribute-merged RMS extract for each year 2013-2023.
 ##    Filenames must end in YYYY.RData (the year is extracted from the name).
 ##    Each file must contain a single data-frame object: store x week x UPC
@@ -29,11 +29,9 @@
 ##
 ## OUTPUT / TRANSFER TO THE LOCAL SUPPLY PROJECT
 ## The current firm_dir is /projectnb/econdept/eidschun/pr/smoke_firm.
-## Ensure firm_dir/input/rms_all_info/ exists; keep_full=TRUE saves
-## full_<input filename> there, containing rms_w_attr.
-## Copy the 11 resulting full_*_7467_*.RData files into the local repository's
-## smoke_firm_dir/raw/cleaned_RMS/. The older repository-root input/ location
-## is also supported by fxns/1_paths.R when raw/cleaned_RMS/ is absent.
+## keep_full=TRUE writes the 11 full_* files to
+## smoke_firm/smoke_firm_dir/raw/1_store_week_upc/ on SCC.
+## Copy that folder to the same path on the local computer.
 ##
 ## The SCC paths below do not resolve locally. If the cleaned annual files
 ## are already supplied, start at build 2/3; do not rerun this external stage.
@@ -72,27 +70,32 @@ cig_codes = "7460"
 ec_codes = "7467"
 infl_peg = 2023
 setwd(mydir)
-rms_files = list.files("input/RMS/1_initial")
+rms_input_dir = file.path(mydir, "input", "RMS_corrected_upc_master", "1_initial")
+rms_files = list.files(rms_input_dir)
 rms_files = rms_files[grepl("RData", rms_files)]
-rms_files = rms_files[grepl("7467", rms_files)]
+rms_files = rms_files[grepl("7467", rms_files) & !grepl("BLANK|7465", rms_files)]
+stopifnot(length(rms_files) == 11L)
 firm_dir = "/projectnb/econdept/eidschun/pr/smoke_firm"
 
 
 keep_full = T
+dir.create(file.path(firm_dir, "smoke_firm_dir", "raw", "1_store_week_upc"),
+           recursive = TRUE, showWarnings = FALSE)
 
-cl = makeCluster(detectCores(logical = F), type = "SOCK")
+workers <- as.integer(Sys.getenv("SMOKE_FIRM_RMS_WORKERS", Sys.getenv("NSLOTS", "2")))
+if (is.na(workers) || workers < 1L) stop("Set SMOKE_FIRM_RMS_WORKERS to a positive integer")
+cl = makeCluster(workers, type = "SOCK")
 registerDoParallel(cl)
 
 foreach (i = 1:length(rms_files)
          ,.packages = c('tidyverse', 'openxlsx', 'lubridate', 'zoo', 'Hmisc', 'scales')
          ,.export = c('mydir', 'rmsdir', 'cig_codes', 'ec_codes', 
-                      'rms_files')
+                      'rms_files', 'rms_input_dir')
 ) %dopar%
   {
     filename = rms_files[i]
     
-    rms_w_attr =  get(load(file.path(mydir, "input", "RMS", "1_initial", 
-                                     filename)))
+    rms_w_attr =  get(load(file.path(rms_input_dir, filename)))
     
     # TEMPORARY DUE TO FUCK UP
     yr_file = str_extract(filename, "\\d{4}(?=\\.RData)")
@@ -197,7 +200,7 @@ foreach (i = 1:length(rms_files)
       rms_w_attr_state$rev_sales_real = rms_w_attr_state$rev_sales / rms_w_attr_state$infl_mult
     } else{
       rms_w_attr = rms_w_attr %>% left_join(cpi_data, by = "year")
-      save(rms_w_attr, file = file.path(firm_dir, "input", "rms_all_info", paste0("full_", filename)))
+      save(rms_w_attr, file = file.path(firm_dir, "smoke_firm_dir", "raw", "1_store_week_upc", paste0("full_", filename)))
       break
     }
     if(F){
@@ -228,4 +231,5 @@ foreach (i = 1:length(rms_files)
     
     
   }
+stopCluster(cl)
 closeAllConnections()

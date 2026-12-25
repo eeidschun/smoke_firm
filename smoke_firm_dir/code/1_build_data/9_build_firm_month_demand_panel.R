@@ -99,7 +99,7 @@ stopifnot(all(count(pop_state, year)$n == 51))
 pop_us <- pop_state %>% group_by(year) %>%
   summarise(pop_us = sum(pop), adults_us = sum(pop18), .groups = "drop")
 
-load(file.path(SUPPORT_DIR, "avg_mL_by_hh_in_ncp.RData"))   # M_t_long
+load(NCP_NUMERATOR_PATH)   # M_t_long
 k <- M_t_long %>% filter(name == "hh_wt_avg_mL") %>%
   transmute(month = as.Date(paste0(year_month, "-01")), k_monthly = value) %>%
   mutate(year = year(month)) %>%

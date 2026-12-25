@@ -19,6 +19,7 @@ rm(list = ls())
 suppressPackageStartupMessages({ library(data.table); library(dplyr); library(tidyr); library(stringr) })
 
 source("smoke_firm_dir/code/fxns/1_paths.R")
+if (SPECS_VERSION == "fixed") stop("Fixed mode uses 5a_collapse_fixed_upc_month_sales.R")
 raw_input_dir <- RAW_DIR
 support_dir   <- SUPPORT_DIR
 
@@ -141,16 +142,14 @@ upc_month_t2 <- x %>%
   mutate(month = as.Date(paste0(year_month, "-01")),
          deliv_mg_per_mL = nic_mg_sum / mL_sum)
 
-upc_output <- if (SPECS_VERSION == "fixed")
-  file.path(support_dir, "upc_master_fixed_specs", "raw_upc_month_t2.RData") else
-  file.path(support_dir, "upc_month_niccorr_from_full.RData")
+upc_output <- file.path(support_dir, "upc_month_niccorr_from_full.RData")
 dir.create(dirname(upc_output), recursive = TRUE, showWarnings = FALSE)
 save(upc_month_t2, file = upc_output)
 cat("\nwrote", upc_output,
     " (", nrow(upc_month_t2), "rows,", n_distinct(upc_month_t2$upc12), "UPCs )\n")
 
 ## ---- validation against the canonical brand x type x month panel ----
-load(if (SPECS_VERSION == "fixed") file.path(support_dir, "upc_master_fixed_specs", "raw_bt_month_t2.RData") else file.path(support_dir, "bt_month_t2_niccorr_from_full.RData"))   # bt_month_t2
+load(file.path(support_dir, "bt_month_t2_niccorr_from_full.RData"))   # bt_month_t2
 chk <- upc_month_t2 %>%
   group_by(year_month, brand, type) %>%
   summarise(mL_u = sum(mL_sum), nic_u = sum(nic_mg_sum), .groups = "drop") %>%

@@ -3,9 +3,23 @@
 suppressPackageStartupMessages({library(dplyr);library(readr)})
 source('smoke_firm_dir/code/fxns/1_paths.R')
 e <- new.env(parent=emptyenv())
-load(if (SPECS_VERSION == 'fixed') file.path(SUPPORT_DIR, 'upc_master_fixed_specs', 'raw_upc_month_t2.RData') else file.path(SUPPORT_DIR,'upc_month_niccorr_from_full.RData'),envir=e)
+load(if (SPECS_VERSION == 'fixed') file.path(PRE_SPEC_DIR, 'upc_month_t2_pre_specs.RData') else file.path(SUPPORT_DIR,'upc_month_niccorr_from_full.RData'),envir=e)
 old <- e$upc_month_t2
 spec_path <- file.path(SUPPORT_DIR,'upc_master_fixed_specs','static_upc_specifications_1483.csv')
+if (SPECS_VERSION == 'fixed') {
+  if (!file.exists(DEMAND_SPEC_PATH)) stop('Corrected demand UPC correspondence missing: ', DEMAND_SPEC_PATH)
+  spec <- read_csv(DEMAND_SPEC_PATH,
+    col_types=cols(upc12=col_character(),.default=col_guess()),show_col_types=FALSE)
+  stopifnot(nrow(spec)==1483L,!anyDuplicated(spec$upc12),
+    all(grepl('^[0-9]{12}$',spec$upc12)),
+    all(spec$exclude %in% 0:1),
+    all(spec$total_ml_per_sale[spec$exclude==0]>0),
+    all(spec$total_ml_per_sale[spec$exclude==1]==0),
+    all(spec$nic_mgml[spec$exclude==1]==0),
+    all(spec$type[spec$nicotine_product_line=='Hardware']=='Hardware'),
+    all(old$upc12 %in% spec$upc12))
+  cat('Fixed UPC correspondence:', DEMAND_SPEC_PATH, '\n')
+} else {
 spec <- read_csv(spec_path,
                  col_types=cols(upc12=col_character(),.default=col_guess()),show_col_types=FALSE)
 # Reviewed rows on the raw UPC specs sheet override the generated table.
@@ -109,6 +123,7 @@ spec <- apply_nicotine_rules(spec, old, review, upc_corrections)
 # Reapplying the crosswalk to its own output must not change mg/mL.
 stopifnot(isTRUE(all.equal(spec$nic_mgml,
   apply_nicotine_rules(spec, old, review, upc_corrections)$nic_mgml)))
+}
 write_csv(spec,spec_path)
 write_csv(spec %>% select(upc12,brand,nicotine_product_line,nicotine_flavor,
   pre_conversion_nic_mgml,nominal_nicotine_pct,nominal_pct_origin,nicotine_basis,
@@ -120,7 +135,8 @@ stopifnot(!anyDuplicated(spec$upc12),setequal(setdiff(unique(old$upc12),spec$upc
           all(spec$exclude %in% c(0,1)),
           all(spec$total_ml_per_sale[spec$exclude==0]>0),
           all(spec$nic_mgml[spec$exclude==0]>=0),
-          all(spec$nic_mgml[spec$exclude==0 & !(spec$upc12 %in% blu_zero$upc12)]>0))
+          all(spec$nic_mgml[spec$exclude==0 & !is.na(spec$nominal_nicotine_pct) &
+                            spec$nominal_nicotine_pct>0]>0))
 # One record per UPC, including zero-liquid hardware, is the fixed product master.
 upc_master_fixed_specs <- spec %>% arrange(upc12)
 output_dir <- file.path(SUPPORT_DIR,'upc_master_fixed_specs')

@@ -6,6 +6,7 @@
 ## report + top-UPC-per-year audit (item 3).
 rm(list = ls()); suppressPackageStartupMessages({ library(tidyverse); library(lubridate) })
 source("smoke_firm_dir/code/fxns/1_paths.R")
+if (SPECS_VERSION == "fixed") stop("Fixed mode uses 5a_collapse_fixed_upc_month_sales.R")
 raw_input_dir <- RAW_DIR
 support_input_dir <- SUPPORT_DIR
 out_dir  <- file.path(PRELIM_DIR, "investment_proxy")
@@ -98,9 +99,7 @@ bt_month_t2 <- bind_rows(panel_rows) %>% group_by(year_month, brand, type) %>%
          nic_mg_per_mL=nic_mg_sum/mL_sum, avg_mL_per_ecig=mL_sq_times_unit_sum/mL_sum,
          P_hom_cell=price_per_mL*avg_mL_per_ecig, N_hom_cell=nic_mg_per_mL*avg_mL_per_ecig) %>%
   group_by(month) %>% mutate(mL_share=mL_sum/sum(mL_sum)) %>% ungroup()
-panel_output <- if (SPECS_VERSION == "fixed")
-  file.path(support_input_dir, "upc_master_fixed_specs", "raw_bt_month_t2.RData") else
-  file.path(support_input_dir, "bt_month_t2_niccorr_from_full.RData")
+panel_output <- file.path(support_input_dir, "bt_month_t2_niccorr_from_full.RData")
 dir.create(dirname(panel_output), recursive = TRUE, showWarnings = FALSE)
 save(bt_month_t2, file = panel_output)
 cat("\nwrote corrected panel:", panel_output, "\n")

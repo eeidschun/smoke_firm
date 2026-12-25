@@ -5,6 +5,9 @@ input/ncp_upc_month_level/
 input/full_*.RData
 full_*_7467_*.RData
 smoke_firm_dir/raw/cleaned_RMS/
+smoke_firm_dir/raw/1_store_week_upc/*
+!smoke_firm_dir/raw/1_store_week_upc/.gitkeep
+smoke_firm_dir/input/upc_master_fixed_specs/2_upc_monthly/*.RData
 smoke_firm_dir/backups/
 smoke_firm_dir/input/backup_master_*/
 troubleshoot*

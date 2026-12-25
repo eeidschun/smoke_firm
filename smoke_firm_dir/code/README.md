@@ -51,15 +51,14 @@ Rscript smoke_firm_dir/code/0_master.R --stage=all --mode=cached --run
 Rscript smoke_firm_dir/code/0_master.R --stage=all --mode=rebuild --run
 ```
 
-Stages are `all`, `build`, `preliminary`, `instruments`, and `demand`.
-Run `Rscript smoke_firm_dir/code/0_master.R --stage=demand --run` to estimate
-and report both demand specifications from the saved candidate input.
-See [the demand README](3_demand_estimation/README.md) for assumptions and outputs. Without `--run`,
-the master only prints a plan. Cached build mode runs builders 10 and 11; rebuild
-mode runs builders 2-7 and 9-11. External builders 1 (SCC) and 8 (NCP) are manual
-prerequisites. Rebuild mode backs up top-level support data before writing and
-forces the geography cache to refresh. `RAW_DIR` prefers `raw/cleaned_RMS/` and
-falls back to the older repository-root `input/` if needed. Input checks stop
+In fixed mode the runner supports `all`, `build`, and `preliminary`. It uses the
+sales-only monthly collapse, the corrected UPC correspondence, and later firm
+panel builders. The SCC `full_*` and corrected NCP numerator builders remain
+manual prerequisites. The aggregate demand estimation scripts exist but are not
+included in the fixed-mode runner. See [the demand README](3_demand_estimation/README.md)
+for their inputs and outputs. Without `--run`, the master only prints a plan. Rebuild mode backs up top-level support data before writing and
+forces the geography cache to refresh. `RAW_DIR` reads `raw/1_store_week_upc/` and falls back to
+`raw/cleaned_RMS/` while an older checkout is being migrated. Input checks stop
 execution before a script with missing prerequisites is launched.
 
 Builder **10_build_geographic_instruments.R** now writes
@@ -116,7 +115,8 @@ which defines the path constants used everywhere:
 | constant | value |
 |---|---|
 | `FIRM_DIR` | `smoke_firm_dir/` |
-| `RAW_DIR` | `smoke_firm_dir/raw/cleaned_RMS/` — the `full_*_7467_*.RData` store×week×UPC files (gitignored, ~4 GB) |
+| `RAW_DIR` | `smoke_firm_dir/raw/1_store_week_upc/` — the `full_*_7467_*.RData` store×week×UPC files (gitignored, ~4 GB) |
+| `PRE_SPEC_DIR` | `smoke_firm_dir/input/upc_master_fixed_specs/2_upc_monthly/` — monthly panels before fixed specifications |
 | `SUPPORT_DIR` | `smoke_firm_dir/input/` — support files + built panels |
 | `OUT_DIR` | `smoke_firm_dir/output/` |
 | `PRELIM_DIR` | `smoke_firm_dir/output/prelim_analysis/` |
@@ -133,6 +133,33 @@ Rscript smoke_firm_dir/code/2_preliminary_analysis/13_national_nicotine.R
 
 Files are numbered by run order **within** each folder.
 
+## Corrected UPC pipeline (fixed mode)
+
+The one editable UPC correspondence is in the sibling `smoke_demand` repository at
+`raw/prod_attr/manual_upc_specs/corrected_upc_specifications.csv`.
+`SMOKE_DEMAND_UPC_SPEC_PATH` can override that location. The fixed panel builder
+reads it directly and writes a snapshot to
+`input/upc_master_fixed_specs/static_upc_specifications_1483.csv` for downstream
+readers. It does not reapply the older smoke_firm workbook or brand-specific
+corrections in fixed mode.
+
+1. On SCC, `1_build_data/1_clean_RMS_from_raw_to_most_detailed.R` reads
+   `smoke_demand/input/RMS_corrected_upc_master/1_initial/` and writes 11
+   `full_*` store-week-UPC extracts to `raw/1_store_week_upc/` in smoke_firm.
+2. Transfer those 11 files to the same smoke_firm directory locally.
+3. Run `1_build_data/5a_collapse_fixed_upc_month_sales.R`. It writes the
+   sales-only `input/upc_master_fixed_specs/2_upc_monthly/upc_month_t2_pre_specs.RData`.
+4. Run `1_build_data/6_rebuild_static_upc_panel.R`. It applies the corrected
+   correspondence, excludes hardware, and writes the fixed UPC and brand panels.
+5. For aggregate demand, run `1_build_data/8_build_Mt_numerator.R` on SCC after
+   corrected NCP combination. Fixed mode reads the sibling
+   `smoke_demand/input/NCP_corrected_upc_master/cps_2013-2023.RData` and writes
+   `input/upc_master_fixed_specs/avg_mL_by_hh_in_ncp.RData`. Transfer that small
+   output locally before running `1_build_data/9` and later firm-demand steps.
+
+The older `1_build_data/3` and `/5` apply historical per-UPC corrections and
+remain for the legacy branch. The fixed runner uses the sales-only collapse.
+
 ## Data flow at a glance
 
 ```
@@ -143,9 +170,9 @@ RAW_DIR/full_<yr>_7467_<yr>.RData      store × week × UPC, one file per year
    │
    ├─ 1_build_data/2 ──► input/missing_mL_imputation_map.rds   (mL imputation, committed)
    │
-   ├─ 1_build_data/3 ──► input/bt_month_t2_niccorr_from_full.RData   brand × type × month  ◄── CANONICAL
+   ├─ 1_build_data/3 ──► input/upc_master_fixed_specs/2_upc_monthly/bt_month_t2_pre_specs.RData   brand × type × month (fixed branch)
    ├─ 1_build_data/4 ──► output/.../cart_counts_by_type_month.csv
-   ├─ 1_build_data/5 ──► input/upc_month_niccorr_from_full.RData     brand × UPC × type × month
+   ├─ 1_build_data/5 ──► input/upc_master_fixed_specs/2_upc_monthly/upc_month_t2_pre_specs.RData   UPC × month (fixed branch)
    ├─ 1_build_data/6 ──► input/upc_master_fixed_specs/ (fixed-spec panel branch)
    └─ 1_build_data/7 ──► input/upc_month_store_breadth.rds          UPC × month store counts
                      │
@@ -249,7 +276,7 @@ order doesn't matter.
 | 4 | `build_cart_counts_t2.R` | same inputs as 3 | `p_and_n_decomp_t2/cart_counts_by_type_month.csv`: cartridge counts on the CDC-standardised unit (1 unit = 5 cartridges = 1 disposable = 1 bottle). Does not touch the panel |
 | 5 | `build_upc_month_niccorr.R` | `RAW_DIR/full_*`, imputation map, `fxns/2,3`, the canonical panel (for validation) | `input/upc_month_niccorr_from_full.RData`: the same row-level corrections as 3, kept at UPC level |
 | 6 | `build_upc_month_store_breadth.R` | `RAW_DIR/full_*` | `input/upc_month_store_breadth.rds`: distinct stores selling each UPC each month, as a raw count and as a share of that month's e-cig store panel. Feeds the breadth filter in `2_preliminary_analysis/12` and `13` |
-| 7 | `build_Mt_numerator.R` | the demand-side Nielsen Consumer Panel purchase file (**not in this repo**; set `NCP_CPS_PATH`) | `input/avg_mL_by_hh_in_ncp.RData`: mean monthly e-liquid mL per e-cig-buying household, simple and projection-weighted. This is `k_t` in the market size `M_t = k_t × US adults`. **Already supplied**; not runnable here |
+| 8 | `8_build_Mt_numerator.R` | corrected NCP combined file in the sibling smoke_demand repo (or `NCP_CPS_PATH`) | fixed mode: `input/upc_master_fixed_specs/avg_mL_by_hh_in_ncp.RData`, the market-size numerator `k_t`; run on SCC |
 | 9 | `build_firm_month_demand_panel.R` | `1_build_data/5`, `1_build_data/7`, `1_build_data/8` outputs, `raw/ecig_taxes/ec_tax_cotti_per_mL.RData`, `raw/census_pop/sc-est20*-alldata6.csv` | `input/demand_panel_firm_month.RData`: the Stage 1 nested-logit sample. `demand_im` has one row per incumbent × month (7% rule) with price (real $/mL), `a_it`, shares, eq. 7's LHS and within-nest term, and the instruments. `demand_mkt` has one row per month with fringe and outside shares, `M_t` and its robustness variants, `TaxIV_t` (population-weighted state tax, real $/mL), active-firm counts and `a_Ft` |
 
 Steps 2–6 each read all 11 raw files and take several minutes. Step 2 only needs
@@ -305,9 +332,9 @@ only. Don't build on them.
 Demand-side cleaning and figure scripts carried over from the companion paper.
 Not part of this pipeline.
 
-## Full rebuild order
+## Legacy rebuild order
 
-Start from the raw `full_*` files already in `RAW_DIR`:
+For the corrected fixed path, use **Corrected UPC pipeline (fixed mode)** above. The steps below describe the historical per-UPC correction branch. Start from the `full_*` files in `RAW_DIR`:
 
 1. `1_build_data/2`, only if the imputation logic changed. The committed map is
    otherwise enough.
@@ -320,7 +347,7 @@ Start from the raw `full_*` files already in `RAW_DIR`:
 
 ## Gotchas
 
-- **Raw-file location.** `RAW_DIR` points to `smoke_firm_dir/raw/cleaned_RMS/`.
+- **Raw-file location.** `RAW_DIR` points to `smoke_firm_dir/raw/1_store_week_upc/`.
   An earlier layout kept the `full_*` files in repo-root `input/`. If a build
   script can't find them, check which location they are actually in.
 - **`top5_upc_per_year.csv` has two writers.** `1_build_data/3` and
@@ -343,10 +370,10 @@ Start from the raw `full_*` files already in `RAW_DIR`:
 
 Both scripts are retained. Their opening comments now list exact file locations,
 required objects/columns and output destinations. Builder 1 expects the SCC
-`smoke_demand/input/RMS/1_initial/` annual extracts, the tax file under
+`smoke_demand/input/RMS_corrected_upc_master/1_initial/` annual extracts, the tax file under
 `input/prod_attr/taxes/`, and the 2023-base CPI file under `input/Misc/`.
-Builder 7 expects `input/NCP/cps_2013-2023.RData` relative to the repository root,
-or an explicitly edited `NCP_CPS_PATH`. Neither is automatically run by the master.
+Builder 8 reads the corrected sibling NCP file in fixed mode, or a path supplied
+through `NCP_CPS_PATH`. Neither is automatically run by the master.
 
 
 Product characteristics: build script `1_build_data/11_build_product_size.R` produces reusable UPC-month sizes and firm-month unweighted averages. Run only this step with `Rscript --vanilla smoke_firm_dir/code/0_master.R --stage=characteristics --run`. See `3_demand_estimation/README.md` for definitions, coverage rules and output paths.
