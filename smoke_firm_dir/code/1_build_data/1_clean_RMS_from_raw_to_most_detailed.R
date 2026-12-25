@@ -96,6 +96,10 @@ foreach (i = 1:length(rms_files)
     filename = rms_files[i]
     
     rms_w_attr =  get(load(file.path(rms_input_dir, filename)))
+    required_fixed <- c("ecig_type_f", "ecig_label_nic_mgml_f",
+                        "ecig_spec_included_f", "nic_nominal_pct_f",
+                        "nic_pct_basis_f", "nic_conversion_status_f")
+    stopifnot(all(required_fixed %in% names(rms_w_attr)))
     
     # TEMPORARY DUE TO FUCK UP
     yr_file = str_extract(filename, "\\d{4}(?=\\.RData)")

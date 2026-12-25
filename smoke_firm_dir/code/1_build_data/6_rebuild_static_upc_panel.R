@@ -144,11 +144,21 @@ dir.create(output_dir,recursive=TRUE,showWarnings=FALSE)
 save(upc_master_fixed_specs,file=file.path(output_dir,'upc_master_fixed_specs.RData'))
 excluded_sales <- old %>% filter(upc12 %in% spec$upc12[spec$exclude==1]) %>%
   summarise(units=sum(units_sum),revenue_nom=sum(revenue_nom),revenue_real=sum(revenue_real))
-x <- old %>% select(year_month,upc12,descr,units_sum,revenue_nom,revenue_real) %>%
-  left_join(spec %>% select(upc12,brand,type,total_ml_per_sale,label_nicotine_mgml,
-                            nic_mgml,nominal_nicotine_pct,nicotine_basis,
-                            nicotine_conversion_status,nicotine_yield_mg_per_sale,exclude),by='upc12') %>%
-  filter(exclude==0)
+if (SPECS_VERSION == 'fixed') {
+  # UPC characteristics were joined in smoke_demand and carried through step 5a.
+  needed <- c('brand','type','total_ml_per_sale','label_nicotine_mgml',
+              'nic_mgml','nominal_nicotine_pct','nicotine_basis',
+              'nicotine_conversion_status','nicotine_yield_mg_per_sale',
+              'num_cartridges')
+  stopifnot(all(needed %in% names(old)), all(old$total_ml_per_sale>0))
+  x <- old
+} else {
+  x <- old %>% select(year_month,upc12,descr,units_sum,revenue_nom,revenue_real) %>%
+    left_join(spec %>% select(upc12,brand,type,total_ml_per_sale,label_nicotine_mgml,
+                              nic_mgml,nominal_nicotine_pct,nicotine_basis,
+                              nicotine_conversion_status,nicotine_yield_mg_per_sale,exclude),by='upc12') %>%
+    filter(exclude==0)
+}
 upc_month_t2 <- x %>% group_by(year_month,brand,upc12,type) %>%
   summarise(descr=first(descr),units_sum=sum(units_sum),
             mL_sum=sum(units_sum*total_ml_per_sale),
@@ -189,7 +199,7 @@ save(upc_month_t2,file=file.path(output_dir,'upc_month_t2_static.RData'))
 save(bt_month_t2,file=file.path(output_dir,'bt_month_t2_static.RData'))
 write_csv(chk,file.path(output_dir,'upc_time_invariance_check.csv'))
 cart_counts <- upc_month_t2 %>%
-  left_join(spec %>% select(upc12, num_cartridges), by='upc12') %>%
+  { if (SPECS_VERSION == 'fixed') . else left_join(., spec %>% select(upc12, num_cartridges), by='upc12') } %>%
   group_by(year_month,type) %>%
   summarise(cart_sum=sum(units_sum*num_cartridges),
             units_sum=sum(units_sum),units_na_cart=0,

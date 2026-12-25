@@ -137,11 +137,11 @@ Files are numbered by run order **within** each folder.
 
 The one editable UPC correspondence is in the sibling `smoke_demand` repository at
 `raw/prod_attr/manual_upc_specs/corrected_upc_specifications.csv`.
-`SMOKE_DEMAND_UPC_SPEC_PATH` can override that location. The fixed panel builder
-reads it directly and writes a snapshot to
-`input/upc_master_fixed_specs/static_upc_specifications_1483.csv` for downstream
-readers. It does not reapply the older smoke_firm workbook or brand-specific
-corrections in fixed mode.
+The corrected demand UPC master joins its analytical fields into RMS `1_initial`.
+The fixed firm collapse carries those fields forward and the panel builder uses
+them without another UPC join. `SMOKE_DEMAND_UPC_SPEC_PATH` locates the full
+correspondence for a downstream audit snapshot at
+`input/upc_master_fixed_specs/static_upc_specifications_1483.csv`.
 
 1. On SCC, `1_build_data/1_clean_RMS_from_raw_to_most_detailed.R` reads
    `smoke_demand/input/RMS_corrected_upc_master/1_initial/` and writes 11
@@ -150,7 +150,7 @@ corrections in fixed mode.
 3. Run `1_build_data/5a_collapse_fixed_upc_month_sales.R`. It writes the
    sales-only `input/2_upc_monthly/upc_month_t2_pre_specs.RData`.
 4. Run `1_build_data/6_rebuild_static_upc_panel.R`. It applies the corrected
-   correspondence, excludes hardware, and writes the fixed UPC and brand panels.
+   carried characteristics, excludes hardware, and writes the fixed UPC and brand panels.
 5. For aggregate demand, run `1_build_data/8_build_Mt_numerator.R` on SCC after
    corrected NCP combination. Fixed mode reads the sibling
    `smoke_demand/input/NCP_corrected_upc_master/cps_2013-2023.RData` and writes
@@ -170,7 +170,7 @@ input/1_store_week_upc/full_*_7467_*.RData   store × week × UPC
    │  1_build_data/5a
    ▼
 input/2_upc_monthly/upc_month_t2_pre_specs.RData   UPC × month sales
-   │  1_build_data/6 + corrected demand UPC correspondence
+   │  1_build_data/6 (carried corrected UPC characteristics)
    ├─► input/upc_master_fixed_specs/upc_month_t2_static.RData
    └─► input/upc_master_fixed_specs/bt_month_t2_static.RData   brand × type × month
 
