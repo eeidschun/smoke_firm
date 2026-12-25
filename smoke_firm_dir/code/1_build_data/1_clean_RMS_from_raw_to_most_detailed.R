@@ -205,7 +205,6 @@ foreach (i = 1:length(rms_files)
     } else{
       rms_w_attr = rms_w_attr %>% left_join(cpi_data, by = "year")
       save(rms_w_attr, file = file.path(firm_dir, "smoke_firm_dir", "input", "1_store_week_upc", paste0("full_", filename)))
-      break
     }
     if(F){
     yr_file = str_extract(filename, "\\d{4}(?=\\.RData)")
