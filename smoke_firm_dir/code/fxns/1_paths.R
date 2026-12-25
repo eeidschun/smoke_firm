@@ -14,7 +14,7 @@
 ##   SUPPORT_DIR  smoke_firm_dir/input/               support files + built panels
 ##   OUT_DIR      smoke_firm_dir/output/
 ##   PRELIM_DIR   smoke_firm_dir/output/prelim_analysis/
-##   RAW_DIR      smoke_firm_dir/raw/1_store_week_upc/ full_*_7467_*.RData (gitignored)
+##   RAW_DIR      smoke_firm_dir/input/1_store_week_upc/ full_*_7467_*.RData (gitignored)
 ##   fxn("2_upc_overrides.R")                         source a sibling function file
 ## ============================================================================
 
@@ -41,8 +41,8 @@ panel_path <- function(kind = c("brand", "upc")) {
   file.path(SUPPORT_DIR,
     if (kind == "brand") "bt_month_t2_niccorr_from_full.RData" else "upc_month_niccorr_from_full.RData")
 }
-RAW_DIR     <- file.path(FIRM_DIR, "raw", "1_store_week_upc")
-PRE_SPEC_DIR <- file.path(SUPPORT_DIR, "upc_master_fixed_specs", "2_upc_monthly")
+RAW_DIR     <- file.path(FIRM_DIR, "input", "1_store_week_upc")
+PRE_SPEC_DIR <- file.path(SUPPORT_DIR, "2_upc_monthly")
 NCP_NUMERATOR_PATH <- file.path(SUPPORT_DIR, if (SPECS_VERSION == "fixed") "upc_master_fixed_specs" else "", "avg_mL_by_hh_in_ncp.RData")
 DEMAND_SPEC_PATH <- Sys.getenv("SMOKE_DEMAND_UPC_SPEC_PATH",
   file.path(dirname(dirname(FIRM_DIR)), "smoke_demand", "raw", "prod_attr",

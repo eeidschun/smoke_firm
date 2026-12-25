@@ -66,7 +66,7 @@ local({
     "4_build_cart_counts_t2.R" = c("missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
     "5_build_upc_month_niccorr.R" = c(panel, "missing_mL_imputation_map.rds", "label_maps.RData", "manual_nic_corrections.csv"),
     "5a_collapse_fixed_upc_month_sales.R" = character(),
-    "6_rebuild_static_upc_panel.R" = c(if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/2_upc_monthly/upc_month_t2_pre_specs.RData" else upc),
+    "6_rebuild_static_upc_panel.R" = c(if (SPECS_VERSION == "fixed") "2_upc_monthly/upc_month_t2_pre_specs.RData" else upc),
     "7_build_upc_month_store_breadth.R" = character(),
     "9_build_firm_month_demand_panel.R" = c(upc, breadth, if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/avg_mL_by_hh_in_ncp.RData" else "avg_mL_by_hh_in_ncp.RData"),
     "10_build_geographic_instruments.R" = c(upc, breadth, demand_panel),

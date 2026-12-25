@@ -8,7 +8,7 @@
 ##   - smoke_firm_dir/input/bt_month_t2_niccorr_from_full.RData  (corrected panel,
 ##     brand x type x month, 2013-01..2023-12) -> everything monthly
 ##   - smoke_firm_dir/input/upc_month_niccorr_from_full.RData  (brand x UPC x month,
-##     built by 1_build_data/5_build_upc_month_niccorr.R from raw/1_store_week_upc/) -> 7.5, monthly
+##     built by 1_build_data/5_build_upc_month_niccorr.R from input/1_store_week_upc/) -> 7.5, monthly
 ##
 ## Conventions match the two 08_05_2026 notes: national, and where a weight is
 ## needed the demand series use mL weights -- but per Marc's instruction the

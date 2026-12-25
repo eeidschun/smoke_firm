@@ -57,7 +57,7 @@ panel builders. The SCC `full_*` and corrected NCP numerator builders remain
 manual prerequisites. The aggregate demand estimation scripts exist but are not
 included in the fixed-mode runner. See [the demand README](3_demand_estimation/README.md)
 for their inputs and outputs. Without `--run`, the master only prints a plan. Rebuild mode backs up top-level support data before writing and
-forces the geography cache to refresh. `RAW_DIR` reads `raw/1_store_week_upc/` and falls back to
+forces the geography cache to refresh. `RAW_DIR` reads `input/1_store_week_upc/` and falls back to
 `raw/cleaned_RMS/` while an older checkout is being migrated. Input checks stop
 execution before a script with missing prerequisites is launched.
 
@@ -115,8 +115,8 @@ which defines the path constants used everywhere:
 | constant | value |
 |---|---|
 | `FIRM_DIR` | `smoke_firm_dir/` |
-| `RAW_DIR` | `smoke_firm_dir/raw/1_store_week_upc/` — the `full_*_7467_*.RData` store×week×UPC files (gitignored, ~4 GB) |
-| `PRE_SPEC_DIR` | `smoke_firm_dir/input/upc_master_fixed_specs/2_upc_monthly/` — monthly panels before fixed specifications |
+| `RAW_DIR` | `smoke_firm_dir/input/1_store_week_upc/` — the `full_*_7467_*.RData` store×week×UPC files (gitignored, ~4 GB) |
+| `PRE_SPEC_DIR` | `smoke_firm_dir/input/2_upc_monthly/` — monthly panels before fixed specifications |
 | `SUPPORT_DIR` | `smoke_firm_dir/input/` — support files + built panels |
 | `OUT_DIR` | `smoke_firm_dir/output/` |
 | `PRELIM_DIR` | `smoke_firm_dir/output/prelim_analysis/` |
@@ -145,10 +145,10 @@ corrections in fixed mode.
 
 1. On SCC, `1_build_data/1_clean_RMS_from_raw_to_most_detailed.R` reads
    `smoke_demand/input/RMS_corrected_upc_master/1_initial/` and writes 11
-   `full_*` store-week-UPC extracts to `raw/1_store_week_upc/` in smoke_firm.
+   `full_*` store-week-UPC extracts to `input/1_store_week_upc/` in smoke_firm.
 2. Transfer those 11 files to the same smoke_firm directory locally.
 3. Run `1_build_data/5a_collapse_fixed_upc_month_sales.R`. It writes the
-   sales-only `input/upc_master_fixed_specs/2_upc_monthly/upc_month_t2_pre_specs.RData`.
+   sales-only `input/2_upc_monthly/upc_month_t2_pre_specs.RData`.
 4. Run `1_build_data/6_rebuild_static_upc_panel.R`. It applies the corrected
    correspondence, excludes hardware, and writes the fixed UPC and brand panels.
 5. For aggregate demand, run `1_build_data/8_build_Mt_numerator.R` on SCC after
@@ -163,24 +163,24 @@ remain for the legacy branch. The fixed runner uses the sales-only collapse.
 ## Data flow at a glance
 
 ```
-restricted Nielsen RMS (BU SCC)
-   │  1_build_data/1  (runs on the SCC only)
+smoke_demand/input/RMS_corrected_upc_master/1_initial/ (SCC)
+   │  1_build_data/1
    ▼
-RAW_DIR/full_<yr>_7467_<yr>.RData      store × week × UPC, one file per year
-   │
-   ├─ 1_build_data/2 ──► input/missing_mL_imputation_map.rds   (mL imputation, committed)
-   │
-   ├─ 1_build_data/3 ──► input/upc_master_fixed_specs/2_upc_monthly/bt_month_t2_pre_specs.RData   brand × type × month (fixed branch)
-   ├─ 1_build_data/4 ──► output/.../cart_counts_by_type_month.csv
-   ├─ 1_build_data/5 ──► input/upc_master_fixed_specs/2_upc_monthly/upc_month_t2_pre_specs.RData   UPC × month (fixed branch)
-   ├─ 1_build_data/6 ──► input/upc_master_fixed_specs/ (fixed-spec panel branch)
-   └─ 1_build_data/7 ──► input/upc_month_store_breadth.rds          UPC × month store counts
-                     │
-   NCP (demand side) ─ 1_build_data/8 ──► input/avg_mL_by_hh_in_ncp.RData   k_t for M_t
-   5 + 7 + 8 + taxes + Census ─ 1_build_data/9 ──► input/demand_panel_firm_month.RData   Stage 1 sample
-                     │
-                     ▼
-              2_preliminary_analysis/1–13  ──►  output/prelim_analysis/<topic>/  (figures, CSVs)
+input/1_store_week_upc/full_*_7467_*.RData   store × week × UPC
+   │  1_build_data/5a
+   ▼
+input/2_upc_monthly/upc_month_t2_pre_specs.RData   UPC × month sales
+   │  1_build_data/6 + corrected demand UPC correspondence
+   ├─► input/upc_master_fixed_specs/upc_month_t2_static.RData
+   └─► input/upc_master_fixed_specs/bt_month_t2_static.RData   brand × type × month
+
+smoke_demand/input/NCP_corrected_upc_master/cps_2013-2023.RData
+   │  1_build_data/8
+   ▼
+input/upc_master_fixed_specs/avg_mL_by_hh_in_ncp.RData
+   │  with fixed UPC panel, store breadth, taxes, and Census
+   ▼
+1_build_data/9 ──► input/upc_master_fixed_specs/demand_panel_firm_month.RData
 ```
 
 The panel-level analyses (1–9) need only the canonical panel. The firm-level
@@ -347,7 +347,7 @@ For the corrected fixed path, use **Corrected UPC pipeline (fixed mode)** above.
 
 ## Gotchas
 
-- **Raw-file location.** `RAW_DIR` points to `smoke_firm_dir/raw/1_store_week_upc/`.
+- **Raw-file location.** `RAW_DIR` points to `smoke_firm_dir/input/1_store_week_upc/`.
   An earlier layout kept the `full_*` files in repo-root `input/`. If a build
   script can't find them, check which location they are actually in.
 - **`top5_upc_per_year.csv` has two writers.** `1_build_data/3` and

@@ -30,7 +30,7 @@
 ## OUTPUT / TRANSFER TO THE LOCAL SUPPLY PROJECT
 ## The current firm_dir is /projectnb/econdept/eidschun/pr/smoke_firm.
 ## keep_full=TRUE writes the 11 full_* files to
-## smoke_firm/smoke_firm_dir/raw/1_store_week_upc/ on SCC.
+## smoke_firm/smoke_firm_dir/input/1_store_week_upc/ on SCC.
 ## Copy that folder to the same path on the local computer.
 ##
 ## The SCC paths below do not resolve locally. If the cleaned annual files
@@ -79,7 +79,7 @@ firm_dir = "/projectnb/econdept/eidschun/pr/smoke_firm"
 
 
 keep_full = T
-dir.create(file.path(firm_dir, "smoke_firm_dir", "raw", "1_store_week_upc"),
+dir.create(file.path(firm_dir, "smoke_firm_dir", "input", "1_store_week_upc"),
            recursive = TRUE, showWarnings = FALSE)
 
 workers <- as.integer(Sys.getenv("SMOKE_FIRM_RMS_WORKERS", Sys.getenv("NSLOTS", "2")))
@@ -200,7 +200,7 @@ foreach (i = 1:length(rms_files)
       rms_w_attr_state$rev_sales_real = rms_w_attr_state$rev_sales / rms_w_attr_state$infl_mult
     } else{
       rms_w_attr = rms_w_attr %>% left_join(cpi_data, by = "year")
-      save(rms_w_attr, file = file.path(firm_dir, "smoke_firm_dir", "raw", "1_store_week_upc", paste0("full_", filename)))
+      save(rms_w_attr, file = file.path(firm_dir, "smoke_firm_dir", "input", "1_store_week_upc", paste0("full_", filename)))
       break
     }
     if(F){
