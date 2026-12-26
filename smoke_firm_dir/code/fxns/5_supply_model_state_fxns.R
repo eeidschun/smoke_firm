@@ -48,13 +48,16 @@ build_top5_roster <- function(um, N_BAR = N_BAR_DEFAULT) {
 
 ## ---- a_it (tracked firms, full history) + a_Ft (fringe, pooled) -----------
 build_a_it_and_fringe <- function(um, roster) {
+  # Nominal percentages are unreported for some UPCs. Average the known
+  # labels, while leaving groups with no known label missing.
+  mean_known_pct <- function(x) if (all(is.na(x))) NA_real_ else mean(x, na.rm = TRUE)
   tracked_firms <- roster %>% distinct(brand) %>% pull(brand)
   um_tracked <- um %>% filter(brand %in% tracked_firms)
 
   a_it_raw <- um_tracked %>%
     group_by(month, brand) %>%
     summarise(a_it = mean(upc_mgml),
-              a_it_nominal_pct = mean(nominal_nicotine_pct),
+              a_it_nominal_pct = mean_known_pct(nominal_nicotine_pct),
               n_active_upcs = n(), .groups = "drop")
 
   full_grid <- tidyr::crossing(brand = tracked_firms,
@@ -76,7 +79,7 @@ build_a_it_and_fringe <- function(um, roster) {
   a_Ft <- fringe_upcs %>%
     group_by(month) %>%
     summarise(a_Ft = mean(upc_mgml),
-              a_Ft_nominal_pct = mean(nominal_nicotine_pct),
+              a_Ft_nominal_pct = mean_known_pct(nominal_nicotine_pct),
               n_active_upcs = n(),
               n_fringe_brands = n_distinct(brand), .groups = "drop")
 
