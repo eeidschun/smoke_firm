@@ -146,7 +146,7 @@ excluded_sales <- old %>% filter(upc12 %in% spec$upc12[spec$exclude==1]) %>%
   summarise(units=sum(units_sum),revenue_nom=sum(revenue_nom),revenue_real=sum(revenue_real))
 if (SPECS_VERSION == 'fixed') {
   # UPC characteristics were joined in smoke_demand and carried through step 5a.
-  needed <- c('brand','type','total_ml_per_sale','label_nicotine_mgml',
+  needed <- c('brand','type','product_format','total_ml_per_sale','label_nicotine_mgml',
               'nic_mgml','nominal_nicotine_pct','nicotine_basis',
               'nicotine_conversion_status','nicotine_yield_mg_per_sale',
               'num_cartridges')
@@ -170,6 +170,9 @@ upc_month_t2 <- x %>% group_by(year_month,brand,upc12,type) %>%
             nominal_nicotine_pct=first(nominal_nicotine_pct),
             nicotine_basis=first(nicotine_basis),
             nicotine_conversion_status=first(nicotine_conversion_status),
+            product_format=if (SPECS_VERSION == 'fixed') first(product_format) else NA_character_,
+            num_cartridges=if (SPECS_VERSION == 'fixed') first(num_cartridges) else
+              spec$num_cartridges[match(first(upc12), spec$upc12)],
             .groups='drop') %>%
   mutate(month=as.Date(paste0(year_month,'-01')),
          deliv_mg_per_mL=nic_mg_sum/mL_sum)
@@ -199,7 +202,6 @@ save(upc_month_t2,file=file.path(output_dir,'upc_month_t2_static.RData'))
 save(bt_month_t2,file=file.path(output_dir,'bt_month_t2_static.RData'))
 write_csv(chk,file.path(output_dir,'upc_time_invariance_check.csv'))
 cart_counts <- upc_month_t2 %>%
-  { if (SPECS_VERSION == 'fixed') . else left_join(., spec %>% select(upc12, num_cartridges), by='upc12') } %>%
   group_by(year_month,type) %>%
   summarise(cart_sum=sum(units_sum*num_cartridges),
             units_sum=sum(units_sum),units_na_cart=0,

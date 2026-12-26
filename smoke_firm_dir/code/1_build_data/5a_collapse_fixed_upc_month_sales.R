@@ -13,7 +13,7 @@ collapse_one <- function(path) {
   loaded <- load(path, envir=e)
   stopifnot('rms_w_attr' %in% loaded)
   x <- as.data.table(e$rms_w_attr)
-  attributes <- c('brand_descr_f','ecig_type_f','num_cartridges_f',
+  attributes <- c('brand_descr_f','ecig_type_f','ecig_product_format_f','num_cartridges_f',
                   'liq_total_f','ecig_label_nic_mgml_f','nic_mg_per_ml_f',
                   'nic_nominal_pct_f','nic_pct_basis_f','nic_conversion_status_f',
                   'nic_yield_tot_f','ecig_spec_included_f')
@@ -35,6 +35,7 @@ collapse_one <- function(path) {
   stopifnot(nrow(x)>0L, all(grepl('^[0-9]{12}$',x$upc12)),
             all(is.finite(x$price_d_prmult)), all(x$price_d_prmult>=0))
   out <- x[, .(brand=brand_descr_f[1L], type=ecig_type_f[1L],
+                product_format=ecig_product_format_f[1L],
                 num_cartridges=num_cartridges_f[1L],
                 total_ml_per_sale=liq_total_f[1L],
                 label_nicotine_mgml=ecig_label_nic_mgml_f[1L],
