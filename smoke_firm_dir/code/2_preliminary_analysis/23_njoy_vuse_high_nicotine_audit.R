@@ -1,5 +1,5 @@
 # UPC audit for high corrected nicotine concentrations in NJOY and Vuse.
-# Sales dates and revenue are from the current fixed UPC-month panel; rerun after
+# Sales dates and nominal price per UPC package are from the fixed UPC-month panel; rerun after
 # the corrected RMS lineage is rebuilt.
 rm(list=ls())
 suppressPackageStartupMessages({library(dplyr);library(readr)})
@@ -12,7 +12,9 @@ sales <- upc_month_t2 %>% filter(units_sum>0) %>%
   group_by(upc12) %>%
   summarise(first_sales_month=min(year_month),last_sales_month=max(year_month),
             active_months=n_distinct(year_month),
-            nominal_sales=sum(revenue_nom),real_sales=sum(revenue_real),
+            units_sold=sum(units_sum),
+            price_per_unit=sum(revenue_nom)/sum(units_sum),
+            real_sales=sum(revenue_real),
             nielsen_description={d<-unique(na.omit(descr));
               paste(head(d[nzchar(trimws(d))],3L),collapse=' | ')},
             .groups='drop')
@@ -23,7 +25,7 @@ audit <- spec %>%
          nicotine_conversion_status,nicotine_conversion_rule,
          nicotine_source,spec_source,review_note) %>%
   left_join(sales,by='upc12') %>%
-  arrange(brand,desc(nic_mgml),desc(nominal_sales),upc12)
+  arrange(brand,desc(nic_mgml),upc12)
 stopifnot(!anyDuplicated(audit$upc12),nrow(audit)>0)
 out <- file.path(PRELIM_DIR,'p_and_n_decomp_t2',
                  'njoy_vuse_upcs_50mgml_plus_audit.csv')
