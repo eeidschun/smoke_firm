@@ -1,12 +1,13 @@
 # Monthly brand portfolios from the fixed UPC-month panel. Each active UPC counts
-# once per month; no sales weighting or store-breadth threshold is applied.
+# once per month. The ever-incumbent roster uses the project's annual >7%
+# mL-share rule and three-store breadth threshold; plotted counts do not.
 rm(list = ls())
 suppressPackageStartupMessages({library(dplyr); library(tidyr); library(ggplot2); library(lubridate); library(readr)})
 source('smoke_firm_dir/code/fxns/1_paths.R')
 stopifnot(SPECS_VERSION == 'fixed')
 load(panel_path('upc'))  # upc_month_t2
 out_dir <- Sys.getenv('SMOKE_PORTFOLIO_OUTPUT_DIR',
-                      file.path(PRELIM_DIR, 'brand_nicotine_portfolio'))
+                      file.path(PRELIM_DIR, 'p_and_n_decomp_t2'))
 dir.create(out_dir, recursive=TRUE, showWarnings=FALSE)
 
 upc_month <- upc_month_t2 %>%
@@ -15,9 +16,21 @@ upc_month <- upc_month_t2 %>%
          units_sum > 0, mL_sum > 0, is.finite(nic_mgml)) %>%
   group_by(brand, upc12, month) %>%
   summarise(nic_mgml=first(nic_mgml), n_strengths=n_distinct(nic_mgml),
-            .groups='drop')
+            mL_sum=sum(mL_sum), .groups='drop')
 stopifnot(nrow(upc_month)>0L, all(upc_month$n_strengths==1L),
           !anyDuplicated(upc_month[c('brand','upc12','month')]))
+fxn('5_supply_model_state_fxns.R')
+breadth <- readRDS(file.path(SUPPORT_DIR,'upc_month_store_breadth.rds'))
+roster_input <- upc_month %>%
+  left_join(breadth %>% select(month,upc12,n_stores),by=c('month','upc12')) %>%
+  mutate(n_stores=coalesce(n_stores,0L),year=year(month)) %>%
+  filter(n_stores>=3L)
+roster <- build_share_roster(roster_input)$roster
+ever_incumbents <- unique(roster$brand)
+stopifnot(length(ever_incumbents)>0L)
+upc_month <- upc_month %>% filter(brand %in% ever_incumbents)
+write_csv(roster %>% arrange(year,brand),
+          file.path(out_dir,'brand_nicotine_ever_incumbent_roster.csv'))
 last_sample_month <- max(upc_month$month)
 brand_order <- upc_month %>% count(brand, name='upc_months') %>%
   arrange(desc(upc_months),brand) %>% pull(brand)
@@ -58,7 +71,7 @@ p1 <- ggplot(count_grid,aes(month,active_upcs,fill=strength_band)) +
   scale_fill_manual(values=band_colors,name='Nicotine (mg/mL)',drop=FALSE) +
   scale_x_date(date_breaks='3 years',date_labels='%Y') +
   labs(title='Active e-cigarette UPCs by nicotine strength and brand',
-       subtitle='One count per UPC with positive monthly sales; no sales or store weighting.',
+       subtitle='Ever-incumbent brands; one count per UPC with positive monthly sales. No sales weighting in plotted counts.',
        x=NULL,y='Active UPCs') + brand_theme
 
 ggsave(file.path(out_dir,'active_upcs_by_brand_strength.png'),p1,
@@ -92,7 +105,7 @@ p2 <- ggplot(cohorts,aes(month,mean_mgml,color=cohort)) +
   scale_color_manual(values=cohort_colors,name=NULL) +
   scale_x_date(date_breaks='3 years',date_labels='%Y') +
   labs(title='Mean nicotine concentration by UPC lifecycle and brand',
-       subtitle='Equal UPC weight. New: first sale month; continuing: sale in previous month; withdrawn: last sale month.',
+       subtitle='Ever-incumbent brands; equal UPC weight. New: first sale; continuing: sale in prior month; withdrawn: last sale.',
        caption='Cohorts can overlap. Last-month observations are right-censored and are not called withdrawn.',
        x=NULL,y='Mean nicotine concentration (mg/mL)') + brand_theme
 
@@ -114,7 +127,7 @@ p3 <- ggplot(envelope,aes(month)) +
   scale_color_manual(values=c('Minimum'='#2166ac','Maximum'='#b2182b'),name=NULL) +
   scale_x_date(date_breaks='3 years',date_labels='%Y') +
   labs(title='Minimum and maximum nicotine strength offered by brand',
-       subtitle='Range among UPCs with positive sales in each month; no sales weighting.',
+       subtitle='Ever-incumbent brands; range among UPCs with positive monthly sales, without sales weighting.',
        x=NULL,y='Nicotine concentration (mg/mL)') + brand_theme
 
 ggsave(file.path(out_dir,'min_max_nicotine_by_brand.png'),p3,
