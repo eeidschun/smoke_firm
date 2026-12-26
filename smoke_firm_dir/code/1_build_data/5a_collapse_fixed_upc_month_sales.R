@@ -2,7 +2,9 @@
 # Carry product attributes already joined in smoke_demand through this collapse.
 suppressPackageStartupMessages(library(data.table))
 source('smoke_firm_dir/code/fxns/1_paths.R')
-stopifnot(SPECS_VERSION == 'fixed')
+stopifnot(SPECS_VERSION == 'fixed', file.exists(DEMAND_SPEC_PATH))
+spec_ids <- read.csv(DEMAND_SPEC_PATH, colClasses=c(upc12='character'))$upc12
+stopifnot(!anyDuplicated(spec_ids))
 files <- sort(list.files(RAW_DIR, '^full_.*7467.*\\.RData$', full.names=TRUE))
 stopifnot(length(files)==11L)
 
@@ -18,10 +20,15 @@ collapse_one <- function(path) {
   needed <- c('upc','year_month','prod_type','units','price_d_prmult',
               'infl_mult','product_descr',attributes)
   stopifnot(all(needed %in% names(x)))
+  x[, upc12 := sprintf('%012.0f', as.numeric(as.character(upc)))]
+  missing_specs <- x[prod_type=='ec' & upc12 %chin% spec_ids &
+                       !(ecig_spec_included_f %in% TRUE), unique(upc12)]
+  if (length(missing_specs))
+    stop(basename(path), ': corrected attributes missing for UPCs: ',
+         paste(head(missing_specs,10L),collapse=', '))
   x <- x[prod_type=='ec' & ecig_spec_included_f %in% TRUE &
          !is.na(liq_total_f) & liq_total_f>0 & !is.na(units) & units>0 &
          !is.na(infl_mult) & infl_mult>0]
-  x[, upc12 := sprintf('%012.0f', as.numeric(as.character(upc)))]
   # Every retained UPC has one fixed attribute value across store-week rows.
   check <- x[, lapply(.SD, uniqueN), by=upc12, .SDcols=attributes]
   stopifnot(all(as.matrix(check[, -'upc12'])==1L))
