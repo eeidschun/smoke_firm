@@ -160,6 +160,13 @@ correspondence for a downstream audit snapshot at
 The older `1_build_data/3` and `/5` apply historical per-UPC corrections and
 remain for the legacy branch. The fixed runner uses the sales-only collapse.
 
+`2_preliminary_analysis/22_brand_nicotine_portfolio.R` writes three monthly,
+equal-UPC-weight figures and CSV tables to
+`output/prelim_analysis/brand_nicotine_portfolio/`: active UPC counts by
+strength band, mean nicotine for continuing/new/withdrawn UPC cohorts, and
+brand-level minimum/maximum nicotine. It runs in the fixed preliminary stage.
+Set `SMOKE_PORTFOLIO_OUTPUT_DIR` to write a provisional version elsewhere.
+
 ## Data flow at a glance
 
 ```

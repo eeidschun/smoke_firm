@@ -25,7 +25,8 @@ local({
               "6_investment_proxy_t2.R", "7_brand_nicotine_trajectories_t2.R",
               "9_ecig_type_schematics.R", "10_ebe_diagnostics.R",
               "11_entry_wave_coverage_check.R", "12_supply_model_nicotine_state.R",
-              "13_national_nicotine.R", "14_instrument_comparison.R")
+              "13_national_nicotine.R", "14_instrument_comparison.R",
+              "22_brand_nicotine_portfolio.R")
   demand <- file.path("3_demand_estimation", c("1_estimate_nested_logit.R", "2_report_demand_results.R", "3_estimate_firm_fe.R", "4_ols_diagnostic.R", "6_product_size_comparison.R", "7_market_size_comparison.R", "5_specification_comparison.R"))
   if (SPECS_VERSION == "fixed") {
     if (!stage %in% c("all", "preliminary", "build")) stop("Fixed-spec mode supports --stage=all, --stage=build, or --stage=preliminary.")
@@ -79,6 +80,7 @@ local({
     "12_supply_model_nicotine_state.R" = c(upc, breadth),
     "13_national_nicotine.R" = c(upc, breadth),
     "14_instrument_comparison.R" = if (SPECS_VERSION == "fixed") "upc_master_fixed_specs/demand_instrument_candidates.rds" else "demand_instrument_candidates.rds",
+    "22_brand_nicotine_portfolio.R" = upc,
     "1_estimate_nested_logit.R" = "demand_instrument_candidates.rds",
     "2_report_demand_results.R" = character(),
     "3_estimate_firm_fe.R" = "demand_instrument_candidates.rds",
