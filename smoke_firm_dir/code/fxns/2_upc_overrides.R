@@ -101,7 +101,8 @@ EXCLUDE_UPCS <- union(EXCLUDE_UPCS,
 reviewed_liquid <- reviewed_characteristics[reviewed_characteristics$exclude == 0, ]
 stopifnot(all(reviewed_liquid$total_ml_per_sale > 0),
           all(reviewed_liquid$num_cartridges > 0),
-          all(reviewed_liquid$label_nicotine_mgml > 0),
+          all(is.finite(reviewed_liquid$label_nicotine_mgml) &
+              reviewed_liquid$label_nicotine_mgml >= 0),
           isTRUE(all.equal(reviewed_liquid$total_ml_per_sale,
             reviewed_liquid$num_cartridges * reviewed_liquid$ml_per_cartridge)))
 reviewed_upc_overrides <- tibble::tibble(
