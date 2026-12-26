@@ -208,6 +208,51 @@ apply_nicotine_rules <- function(spec, raw_upc_month, review, upc_corrections = 
     status[ci] <- 'user_verified'
     source[ci] <- as.character(upc_corrections$source_note)
   }
+  audited <- readr::read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs',
+    'noninteger_nicotine_audit_overrides.csv'),
+    col_types=readr::cols(upc12=readr::col_character(),.default=readr::col_guess()),
+    show_col_types=FALSE)
+  ai <- match(audited$upc12,spec$upc12)
+  stopifnot(nrow(audited)==131L,!anyNA(ai),!anyDuplicated(audited$upc12),
+            all(spec$brand[ai]==ifelse(!is.na(audited$corrected_brand) & nzchar(audited$corrected_brand),audited$corrected_brand,audited$brand)),all(spec$exclude[ai]==0),
+            all(is.finite(audited$nic_mgml)),all(audited$nic_mgml>0),
+            all(is.finite(audited$nominal_nicotine_pct)),all(audited$nominal_nicotine_pct>0))
+  volume_review <- !is.na(audited$total_ml_per_sale)
+  stopifnot(sum(volume_review)==71L,
+            all(spec$total_ml_per_sale[ai[volume_review]]==audited$total_ml_per_sale[volume_review]))
+  pack_review <- !is.na(audited$num_cartridges)
+  stopifnot(sum(pack_review)==59L,
+            all(spec$num_cartridges[ai[pack_review]]==audited$num_cartridges[pack_review]))
+  mg[ai] <- audited$nic_mgml
+  pct[ai] <- audited$nominal_nicotine_pct
+  provisional_audited <- grepl('likely|provisional',audited$source_note,ignore.case=TRUE)
+  pct_origin[ai] <- ifelse(provisional_audited,'user_selected_provisional','user_confirmed')
+  rule[ai] <- ifelse(provisional_audited,'user_provisional_mgml','explicit_researched_mgml')
+  status[ai] <- ifelse(provisional_audited,'provisional_user_selection','user_verified')
+  source[ai] <- audited$source_note
+  type_review <- !is.na(audited$type) & nzchar(audited$type)
+  stopifnot(sum(type_review)==7L,all(spec$type[ai[type_review]]==audited$type[type_review]))
+  line_review <- !is.na(audited$nicotine_product_line)
+  line[ai[line_review]] <- audited$nicotine_product_line[line_review]
+  flavor[ai[line_review]] <- audited$nicotine_flavor[line_review]
+  basis[ai[line_review]] <- audited$nicotine_basis[line_review]
+  nicotek <- readr::read_csv(file.path(FIRM_DIR,'raw','manual_upc_specs',
+    'nicotek_block_overrides.csv'),
+    col_types=readr::cols(upc12=readr::col_character(),.default=readr::col_guess()),
+    show_col_types=FALSE)
+  if (all(!is.na(nicotek$num_cartridges))) {
+    ni <- match(nicotek$upc12,spec$upc12)
+    stopifnot(nrow(nicotek)==26L,!anyNA(ni),!anyDuplicated(nicotek$upc12),
+              all(spec$type[ni]==nicotek$type),
+              all(spec$total_ml_per_sale[ni]==nicotek$total_ml_per_sale),
+              all(nicotek$nic_mgml==10*nicotek$nominal_nicotine_pct))
+    mg[ni] <- nicotek$nic_mgml
+    pct[ni] <- nicotek$nominal_nicotine_pct
+    pct_origin[ni] <- 'user_midpoint'
+    rule[ni] <- 'user_range_midpoint'
+    status[ni] <- 'provisional_range_midpoint'
+    source[ni] <- nicotek$source_note
+  }
   # Preserve the 27 explicitly corrected Mistic values after line-based rules.
   mistic_path <- file.path(FIRM_DIR,'raw','manual_upc_specs','mistic_2026_12_22_overrides.csv')
   mistic <- readr::read_csv(mistic_path,

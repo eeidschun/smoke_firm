@@ -20,7 +20,7 @@ sales <- upc_month_t2 %>% filter(units_sum>0) %>%
             .groups='drop')
 audit <- spec %>%
   filter(brand %in% c('NJOY','VUSE'),exclude==0,nic_mgml>=50) %>%
-  select(upc12,brand,type,nominal_nicotine_pct,nicotine_basis,
+  select(upc12,brand,type,product_format,nominal_nicotine_pct,nicotine_basis,
          label_nicotine_mgml,nic_mgml,delivered_mgml,total_ml_per_sale,
          nicotine_conversion_status,nicotine_conversion_rule,
          nicotine_source,spec_source,review_note) %>%

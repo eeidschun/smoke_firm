@@ -7,14 +7,14 @@ These errors allow dependence within a month, not across months. No causal-valid
 
 | Specification | Parameter | Estimate | Clustered SE | 95% CI |
 |---|---|---:|---:|---|
-| national_count | intercept | 1.48238 | 4.21701 | [-6.85987, 9.82462] |
-| national_count | alpha | 0.28710 | 0.19281 | [-0.09432, 0.66852] |
-| national_count | sigma | 4.07647 | 1.38900 | [1.32871, 6.82424] |
-| national_count | beta_a | -0.00992 | 0.02147 | [-0.05240, 0.03255] |
-| geographic_count | intercept | 1.75046 | 4.49703 | [-7.14575, 10.64666] |
-| geographic_count | alpha | 0.28853 | 0.19877 | [-0.10468, 0.68173] |
-| geographic_count | sigma | 4.18791 | 1.49448 | [1.23147, 7.14435] |
-| geographic_count | beta_a | -0.01214 | 0.02331 | [-0.05824, 0.03397] |
+| national_count | intercept | -1.98465 | 2.11708 | [-6.17274, 2.20345] |
+| national_count | alpha | 0.12735 | 0.12318 | [-0.11632, 0.37102] |
+| national_count | sigma | 3.06711 | 0.69885 | [1.68461, 4.44961] |
+| national_count | beta_a | 0.01158 | 0.00908 | [-0.00639, 0.02955] |
+| geographic_count | intercept | -1.93339 | 2.16746 | [-6.22115, 2.35437] |
+| geographic_count | alpha | 0.12393 | 0.12239 | [-0.11819, 0.36604] |
+| geographic_count | sigma | 3.09698 | 0.72129 | [1.67008, 4.52387] |
+| geographic_count | beta_a | 0.01090 | 0.00937 | [-0.00764, 0.02943] |
 
 Alpha is the negative of the estimated price coefficient; the model uses -alpha * price.
 The intercept is estimated separately; xi_hat is y minus the intercept and all structural regressors evaluated at observed values.
@@ -30,10 +30,10 @@ Out-of-range estimates are retained and flagged, never clipped. No marginal-cost
 
 | Specification | Outcome | IID F | Month-clustered F | Partial R2 |
 |---|---|---:|---:|---:|
-| national_count | p_it | 38.735 | 48.484 | 0.1288 |
-| national_count | ln_s_i_g | 4.328 | 37.035 | 0.0162 |
-| geographic_count | p_it | 39.559 | 48.688 | 0.1312 |
-| geographic_count | ln_s_i_g | 4.153 | 36.206 | 0.0156 |
+| national_count | p_it | 29.260 | 50.551 | 0.1005 |
+| national_count | ln_s_i_g | 7.010 | 31.353 | 0.0261 |
+| geographic_count | p_it | 30.191 | 50.131 | 0.1033 |
+| geographic_count | ln_s_i_g | 6.854 | 31.140 | 0.0255 |
 
 The CSV additionally reports incremental tax and count tests. These are not conditional weak-identification tests for the two-endogenous-variable system.
 
