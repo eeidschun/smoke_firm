@@ -35,6 +35,28 @@ last_sample_month <- max(upc_month$month)
 brand_order <- upc_month %>% count(brand, name='upc_months') %>%
   arrange(desc(upc_months),brand) %>% pull(brand)
 upc_month <- upc_month %>% mutate(brand=factor(brand,levels=brand_order))
+# The roster is annual and applies from January through December. Mark only
+# observed changes in status; 2013 entry and post-2023 exit are censored.
+incumbency_status <- expand_grid(brand=brand_order,year=2013:2023) %>%
+  left_join(roster %>% transmute(brand,year,incumbent=TRUE),
+            by=c('brand','year')) %>%
+  mutate(incumbent=coalesce(incumbent,FALSE),
+         brand=factor(brand,levels=brand_order)) %>%
+  arrange(brand,year) %>% group_by(brand) %>%
+  mutate(previous_incumbent=lag(incumbent)) %>% ungroup()
+incumbency_events <- incumbency_status %>%
+  filter(!is.na(previous_incumbent),incumbent!=previous_incumbent) %>%
+  transmute(brand,year,event=if_else(incumbent,'Entered incumbency',
+                                    'Exited incumbency'),
+            event_month=as.Date(paste0(year,'-01-01')))
+write_csv(incumbency_events,
+          file.path(out_dir,'brand_nicotine_incumbency_transitions.csv'))
+incumbency_lines <- geom_vline(data=incumbency_events,
+  aes(xintercept=as.numeric(event_month),linetype=event),
+  color='#333333',linewidth=.55)
+incumbency_key <- scale_linetype_manual(
+  values=c('Entered incumbency'='dashed','Exited incumbency'='dotted'),
+  name='Annual incumbent status')
 brand_ranges <- upc_month %>% group_by(brand) %>%
   summarise(first_month=min(month),last_month=max(month),.groups='drop')
 all_months <- seq.Date(min(upc_month$month),last_sample_month,by='month')
@@ -67,11 +89,13 @@ count_grid <- expand_grid(brand=brand_order,month=all_months,
 write_csv(count_grid,file.path(out_dir,'active_upcs_by_brand_strength_month.csv'))
 p1 <- ggplot(count_grid,aes(month,active_upcs,fill=strength_band)) +
   geom_area(position='stack',linewidth=0) +
+  incumbency_lines + incumbency_key +
   facet_wrap(~brand,ncol=4,scales='free_y') +
   scale_fill_manual(values=band_colors,name='Nicotine (mg/mL)',drop=FALSE) +
   scale_x_date(date_breaks='3 years',date_labels='%Y') +
   labs(title='Active e-cigarette UPCs by nicotine strength and brand',
        subtitle='Ever-incumbent brands; one count per UPC with positive monthly sales. No sales weighting in plotted counts.',
+       caption='Dashed: January entry into annual >7% incumbency; dotted: January exit. Sample-boundary transitions are censored.',
        x=NULL,y='Active UPCs') + brand_theme
 
 ggsave(file.path(out_dir,'active_upcs_by_brand_strength.png'),p1,
@@ -101,12 +125,13 @@ cohort_colors <- c('Continuing'='#2166ac','Newly introduced'='#d95f02',
 p2 <- ggplot(cohorts,aes(month,mean_mgml,color=cohort)) +
   geom_line(data=filter(cohorts,cohort=='Continuing'),linewidth=.55) +
   geom_point(size=.8,alpha=.8) +
+  incumbency_lines + incumbency_key +
   facet_wrap(~brand,ncol=4) +
   scale_color_manual(values=cohort_colors,name=NULL) +
   scale_x_date(date_breaks='3 years',date_labels='%Y') +
   labs(title='Mean nicotine concentration by UPC lifecycle and brand',
        subtitle='Ever-incumbent brands; equal UPC weight. New: first sale; continuing: sale in prior month; withdrawn: last sale.',
-       caption='Cohorts can overlap. Last-month observations are right-censored and are not called withdrawn.',
+       caption='Cohorts can overlap. Last-month UPC observations are right-censored. Dashed/dotted lines mark annual incumbent entry/exit.',
        x=NULL,y='Mean nicotine concentration (mg/mL)') + brand_theme
 
 ggsave(file.path(out_dir,'mean_nicotine_by_brand_upc_cohort.png'),p2,
@@ -123,11 +148,13 @@ p3 <- ggplot(envelope,aes(month)) +
   geom_line(aes(y=max_mgml,color='Maximum'),linewidth=.6) +
   geom_point(aes(y=min_mgml,color='Minimum'),size=.35) +
   geom_point(aes(y=max_mgml,color='Maximum'),size=.35) +
+  incumbency_lines + incumbency_key +
   facet_wrap(~brand,ncol=4) +
   scale_color_manual(values=c('Minimum'='#2166ac','Maximum'='#b2182b'),name=NULL) +
   scale_x_date(date_breaks='3 years',date_labels='%Y') +
   labs(title='Minimum and maximum nicotine strength offered by brand',
        subtitle='Ever-incumbent brands; range among UPCs with positive monthly sales, without sales weighting.',
+       caption='Dashed: January entry into annual >7% incumbency; dotted: January exit. Sample-boundary transitions are censored.',
        x=NULL,y='Nicotine concentration (mg/mL)') + brand_theme
 
 ggsave(file.path(out_dir,'min_max_nicotine_by_brand.png'),p3,
